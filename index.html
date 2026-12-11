@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Tin Học 11 - Học Kỳ 1 (GDPT 2018)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-press {
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+        .btn-press:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- Brand / Logo -->
+            <button onclick="app.goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-md group-hover:scale-105 transition-transform">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Tin Học 11</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">HK1 • GDPT 2018</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Hệ thống ôn luyện đề cương Bài 8 – Bài 13</p>
+                </div>
+            </button>
+
+            <!-- Công cụ bên phải: Âm thanh, Giao diện Sáng/Tối, Trang chủ -->
+            <div class="flex items-center gap-2">
+                <button id="sound-toggle-btn" onclick="app.toggleSound()" title="Bật/Tắt âm thanh"
+                    class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+
+                <button id="theme-toggle-btn" onclick="app.toggleTheme()" title="Chuyển chế độ Sáng / Tối"
+                    class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+
+                <button onclick="app.goHome()"
+                    class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition-colors">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Trang chủ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast thông báo nổi -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal xác nhận tùy chỉnh (thay thế confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center gap-3 text-blue-600 dark:text-blue-400 mb-3">
+                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center shrink-0">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+            </div>
+            <p id="confirm-msg" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Hủy</button>
+                <button id="confirm-ok" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực nội dung chính -->
+    <main id="main-view" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <!-- Nội dung render động -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+            <span><strong>Ôn Thi Tin Học 11 - Học Kỳ 1</strong> • Bám sát đề cương Bài 8 → Bài 13 (GDPT 2018)</span>
+            <span>Tiến độ ôn tập được tự động lưu trên trình duyệt của bạn.</span>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * 1. HỆ THỐNG ÂM THANH NHẸ (WEB AUDIO API)
+         */
+        class SoundManager {
+            constructor() {
+                this.enabled = localStorage.getItem('tin11_sound') !== 'false';
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            tone(freq, type, dur, delay = 0, vol = 0.12) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + dur);
+                } catch (e) {}
+            }
+            correct() {
+                this.tone(523.25, 'sine', 0.14, 0, 0.15);
+                this.tone(659.25, 'sine', 0.22, 0.08, 0.15);
+            }
+            wrong() {
+                this.tone(280, 'triangle', 0.16, 0, 0.15);
+                this.tone(210, 'triangle', 0.26, 0.1, 0.15);
+            }
+            click() {
+                this.tone(620, 'sine', 0.04, 0, 0.05);
+            }
+            finish() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.28, i * 0.1, 0.14));
+            }
+        }
+        const sound = new SoundManager();
+
+        /**
+         * 2. NGÂN HÀNG 66 CÂU HỎI ĐẦY ĐỦ & CHÍNH XÁC 100% TỪ ĐỀ CƯƠNG
+         * Gồm: 54 câu MCQ (4 đáp án), 8 câu TF (Đúng/Sai 4 ý), 4 câu FILL (Điền từ 4 chỗ trống)
+         */
+        const LESSONS = {
+            8: 'Bài 8. Thực hành nâng cao sử dụng thư điện tử và mạng xã hội',
+            9: 'Bài 9. Giao tiếp an toàn trên Internet',
+            10: 'Bài 10. Lưu trữ dữ liệu và khai thông tin phục vụ quản lý',
+            11: 'Bài 11. Cơ sở dữ liệu',
+            12: 'Bài 12. Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu',
+            13: 'Bài 13. Cơ sở dữ liệu quan hệ'
+        };
+
+        const QUESTION_BANK = [
+            // ================= BÀI 8 =================
+            {
+                id: 'b8_mcq_1', lesson: 8, type: 'mcq', num: 'Câu 1',
+                text: 'Gmail hỗ trợ việc?',
+                options: [
+                    'Phân loại thư quan trọng',
+                    'Tự động đánh dấu thư',
+                    'Tự động xác định và đánh dấu thư thuộc loại quan trọng',
+                    'Phân loại thư rác'
+                ],
+                correct: 2, // C
+                explanation: 'Gmail sử dụng thuật toán để tự động xác định và đánh dấu các thư thuộc loại quan trọng cho người dùng.'
+            },
+            {
+                id: 'b8_mcq_2', lesson: 8, type: 'mcq', num: 'Câu 2',
+                text: 'Gmail tự động xác định và đánh dấu thư thuộc loại quan trọng bằng?',
+                options: [
+                    'Phần mềm đánh dấu',
+                    'Chức năng lọc thư',
+                    'Dấu quan trọng màu vàng',
+                    'Chức năng gom nhóm riêng'
+                ],
+                correct: 2, // C
+                explanation: 'Các thư quan trọng trong Gmail được gắn biểu tượng dấu quan trọng màu vàng ở bên cạnh tiêu đề thư.'
+            },
+            {
+                id: 'b8_mcq_3', lesson: 8, type: 'mcq', num: 'Câu 3',
+                text: 'Để biết được lí do thư đó được đánh dấu là quan trọng ta vào?',
+                options: [
+                    'Vào hộp thư nháp, di chuyển con trỏ chuột vào dấu quan trọng màu vàng',
+                    'Vào hộp thư đến, di chuyển con trỏ chuột vào dấu quan trọng màu vàng',
+                    'Vào hộp thư rác, di chuyển con trỏ chuột vào dấu quan trọng màu vàng',
+                    'Vào hộp thư đã gửi, di chuyển con trỏ chuột vào dấu quan trọng màu vàng'
+                ],
+                correct: 1, // B
+                explanation: 'Trong Hộp thư đến, khi di chuyển con trỏ chuột lên dấu quan trọng màu vàng, Gmail sẽ hiển thị lý do thư được đánh dấu.'
+            },
+            {
+                id: 'b8_mcq_4', lesson: 8, type: 'mcq', num: 'Câu 4',
+                text: 'Thực hiện tìm kiếm từ khóa nào để hiển thị danh sách tất cả thư điện tử quan trọng?',
+                options: [
+                    'is: early',
+                    'is: delete',
+                    'is: important',
+                    'is: cancel'
+                ],
+                correct: 2, // C
+                explanation: 'Từ khóa tìm kiếm chuẩn trong Gmail để lọc toàn bộ thư quan trọng là "is: important".'
+            },
+            {
+                id: 'b8_mcq_5', lesson: 8, type: 'mcq', num: 'Câu 5',
+                text: 'Để sắp xếp phân loại thư trong hộp thư đến thì em sử dụng?',
+                options: [
+                    'Dấu quan trọng',
+                    'Dấu sao',
+                    'Nhãn (Label)',
+                    'Dấu cộng'
+                ],
+                correct: 2, // C
+                explanation: 'Nhãn (Label) trong Gmail đóng vai trò như các thư mục giúp sắp xếp và phân loại thư khoa học.'
+            },
+            {
+                id: 'b8_mcq_6', lesson: 8, type: 'mcq', num: 'Câu 6',
+                text: 'Việc tìm kiếm is: important để ?',
+                options: [
+                    'Sắp xếp, phân loại thư trong hộp thư đến',
+                    'Hiển thị danh sách tất cả thư điện tử quan trọng',
+                    'Xóa các thư đến',
+                    'Xoá thư rác'
+                ],
+                correct: 1, // B
+                explanation: 'Cú pháp tìm kiếm is: important giúp hiển thị danh sách tất cả các thư điện tử được đánh dấu quan trọng.'
+            },
+            {
+                id: 'b8_mcq_7', lesson: 8, type: 'mcq', num: 'Câu 7',
+                text: 'Khi em xóa một thư thì?',
+                options: [
+                    'Thư đó sẽ bị xóa khỏi mọi nhãn đính kèm',
+                    'Thư đó sẽ bị xóa khỏi mọi nhãn đính kèm cũng như trong hộp thư đến',
+                    'Thư đó sẽ bị xóa khỏi hộp thư đến',
+                    'Thư đó sẽ bị xóa khỏi hộp thư rác'
+                ],
+                correct: 1, // B
+                explanation: 'Vì một thư chỉ tồn tại một bản duy nhất và có thể gắn nhiều nhãn, nên khi xóa thư thì thư sẽ bị xóa khỏi mọi nhãn đính kèm cũng như Hộp thư đến.'
+            },
+            {
+                id: 'b8_mcq_8', lesson: 8, type: 'mcq', num: 'Câu 8',
+                text: 'Fanpage là trang web trên?',
+                options: [
+                    'Google',
+                    'Coccoc',
+                    'Facebook',
+                    'Chrome'
+                ],
+                correct: 2, // C
+                explanation: 'Fanpage là một trang cộng đồng/tổ chức được tạo lập và hoạt động trên mạng xã hội Facebook.'
+            },
+            {
+                id: 'b8_mcq_9', lesson: 8, type: 'mcq', num: 'Câu 9',
+                text: 'Để cài đặt quyền riêng tư trên Facebook thì em vào?',
+                options: [
+                    'Bảng tin',
+                    'Video',
+                    'Cài đặt',
+                    'Trang cá nhân'
+                ],
+                correct: 2, // C
+                explanation: 'Để thiết lập quyền riêng tư và bảo mật tài khoản Facebook, ta truy cập vào mục Cài đặt (Settings).'
+            },
+            // Bài 8 - Đúng/Sai
+            {
+                id: 'b8_tf_1', lesson: 8, type: 'tf', num: 'Câu 1 (Đúng/Sai)',
+                text: 'Thư điện tử có lợi ích gì trong việc giải quyết các công việc của em?',
+                items: [
+                    { label: 'a', text: 'Sửa tài liệu', answer: true },
+                    { label: 'b', text: 'Trao đổi thông tin qua lại với bạn bè', answer: true },
+                    { label: 'c', text: 'Tiết kiệm thời gian và tiền bạc', answer: true },
+                    { label: 'd', text: 'Quản lý thư mục và tệp tin', answer: false }
+                ],
+                explanation: 'Thư điện tử hỗ trợ trao đổi thông tin nhanh, tiết kiệm chi phí và hỗ trợ cộng tác chỉnh sửa tài liệu trực tuyến; việc quản lý thư mục/tệp tin trên máy là chức năng của hệ điều hành.'
+            },
+            {
+                id: 'b8_tf_2', lesson: 8, type: 'tf', num: 'Câu 2 (Đúng/Sai)',
+                text: 'Những biện pháp bảo vệ thư điện tử:',
+                items: [
+                    { label: 'a', text: 'Cần đăng xuất ra khỏi hộp thư điện tử sau khi sử dụng xong', answer: true },
+                    { label: 'b', text: 'Thời gian gửi thư điện tử rất ngắn gần như ngay lập tức', answer: true },
+                    { label: 'c', text: 'Cần mở tất cả các tệp đính kèm được gửi cho bạn', answer: false },
+                    { label: 'd', text: 'Chỉ mở tệp đình kèm từ những người bạn biết và tin tưởng', answer: true }
+                ],
+                explanation: 'Không được mở tất cả tệp đính kèm lạ vì dễ chứa virus/mã độc; chỉ mở tệp từ người gửi đáng tin cậy và luôn đăng xuất sau khi dùng xong.'
+            },
+
+            // ================= BÀI 9 =================
+            {
+                id: 'b9_mcq_1', lesson: 9, type: 'mcq', num: 'Câu 1',
+                text: 'Chọn phương án sai: khi sử dụng internet, chúng ta có thể?',
+                options: [
+                    'Bị lôi kéo vào các hoạt động không lành mạnh',
+                    'Tin tưởng mọi nguồn thông tin trên mạng',
+                    'Máy tính bị nhiễm virus hay mã độc',
+                    'Bị lừa đảo hoặc lợi dụng'
+                ],
+                correct: 1, // B
+                explanation: 'Thông tin trên Internet rất đa dạng và chưa được kiểm chứng hết nên KHÔNG thể tin tưởng mọi nguồn thông tin trên mạng.'
+            },
+            {
+                id: 'b9_mcq_2', lesson: 9, type: 'mcq', num: 'Câu 2',
+                text: 'Đâu không phải là quy tắc sử dụng Internet an toàn?',
+                options: [
+                    'Hãy chậm lại',
+                    'Kiểm tra ngay',
+                    'Dừng lại, không gửi',
+                    'Mở và xem'
+                ],
+                correct: 3, // D
+                explanation: '3 nguyên tắc phòng tránh lừa đảo trên mạng gồm: Hãy chậm lại; Kiểm tra ngay; Dừng lại, không gửi. "Mở và xem" tùy tiện là hành vi mất an toàn.'
+            },
+            {
+                id: 'b9_mcq_3', lesson: 9, type: 'mcq', num: 'Câu 3',
+                text: 'Nguyên tắc thứ nhất: Hãy chậm lại nghĩa là gì?',
+                options: [
+                    'Hãy chậm lại trước khi hành động để tránh cảm giác bị đẩy đến giới hạn của kẻ lừa đảo',
+                    'Hãy chậm lại sau khi hành động để có cảm giác bị đẩy đến giới hạn của kẻ lừa đảo',
+                    'Hãy làm từng bước như lời người gửi, chậm dãi và chính xác',
+                    'Chậm lại để nghe họ nói gì và ghi nhớ để làm không bị sai'
+                ],
+                correct: 0, // A
+                explanation: 'Kẻ lừa đảo thường tạo tâm lý khẩn cấp; hãy chậm lại trước khi hành động để giữ bình tĩnh và tỉnh táo.'
+            },
+            {
+                id: 'b9_mcq_4', lesson: 9, type: 'mcq', num: 'Câu 4',
+                text: 'Nguyên tắc thứ hai: Kiểm tra ngay! Nghĩa là gì?',
+                options: [
+                    'Kiểm tra phần mềm máy tính, điện thoại xem có còn sử dụng được không',
+                    'Kiểm tra điểm số, họ hàng của người đưa thông tin',
+                    'Để họ kiểm tra nhân thân, giấy tờ của mình',
+                    'Kiểm tra thông tin bằng cách tra cứu số điện thoại hoặc địa chỉ để xác minh thông tin trực tiếp với người gửi'
+                ],
+                correct: 3, // D
+                explanation: 'Kiểm tra ngay là chủ động tra cứu số điện thoại, địa chỉ chính thống để xác minh trực tiếp độ tin cậy của thông tin.'
+            },
+            {
+                id: 'b9_mcq_5', lesson: 9, type: 'mcq', num: 'Câu 5',
+                text: 'Nguyên tắc thứ ba: Dừng lại, không gửi! Nghĩa là gì?',
+                options: [
+                    'Đừng gửi thông tin đó cho bất kỳ ai, mà hãy giữ lại một mình để theo dõi',
+                    'Đừng gửi tiền ngay lập tức nếu cảm thấy có dấu hiệu của lừa đảo và đặt dấu hỏi về mọi yêu cầu thanh toán',
+                    'Không gửi thông tin cho các cơ quan, các tổ chức có thâm quyền',
+                    'Không báo công an'
+                ],
+                correct: 1, // B
+                explanation: 'Dừng lại, không gửi nghĩa là tuyệt đối không chuyển tiền hoặc thông tin nhạy cảm ngay lập tức khi thấy dấu hiệu nghi ngờ lừa đảo.'
+            },
+            {
+                id: 'b9_mcq_6', lesson: 9, type: 'mcq', num: 'Câu 6',
+                text: 'Khi sử dụng lại các thông tin trên mạng cần lưu ý đến vấn đề là?',
+                options: [
+                    'Từ khóa cần tìm',
+                    'Bản quyền',
+                    'Địa chỉ trang web',
+                    'Thông tin người lập web'
+                ],
+                correct: 1, // B
+                explanation: 'Cần tôn trọng quyền sở hữu trí tuệ và bản quyền tác giả khi trích dẫn hoặc sử dụng lại tài nguyên trên Internet.'
+            },
+            {
+                id: 'b9_mcq_7', lesson: 9, type: 'mcq', num: 'Câu 7',
+                text: 'Để bảo vệ dữ liệu trên máy tính khi dùng internet, em cần làm gì?',
+                options: [
+                    'Cài đặt và cập nhật phần mềm chống virus',
+                    'Tải các phần mềm ứng dụng không rõ nguồn gốc về máy tính',
+                    'Cung cấp thông tin cá nhân trên mạng xã hội',
+                    'Truy cập vào các liên kết lạ'
+                ],
+                correct: 0, // A
+                explanation: 'Cài đặt và thường xuyên cập nhật phần mềm diệt virus giúp ngăn chặn mã độc xâm nhập và bảo vệ dữ liệu.'
+            },
+            {
+                id: 'b9_mcq_8', lesson: 9, type: 'mcq', num: 'Câu 8',
+                text: 'Nên làm gì với các mật khẩu dùng trên mạng của mình?',
+                options: [
+                    'Cho bạn bè biết mật khẩu nếu quên còn hỏi bạn',
+                    'Thay mật khẩu thường xuyên và không cho bất cứ ai biết',
+                    'Sử dụng cùng một mật khẩu cho mọi thứ',
+                    'Đặt mật khẩu dễ đoán cho khỏi quên'
+                ],
+                correct: 1, // B
+                explanation: 'Mật khẩu mạnh cần được giữ bí mật tuyệt đối, không chia sẻ cho người khác và nên thay đổi định kỳ.'
+            },
+            {
+                id: 'b9_mcq_9', lesson: 9, type: 'mcq', num: 'Câu 9',
+                text: 'Có mấy quy tắc trong giao tiếp và ứng xử trong môi trường số?',
+                options: [
+                    '1',
+                    '2',
+                    '3',
+                    '4'
+                ],
+                correct: 3, // D
+                explanation: 'Theo Bộ quy tắc ứng xử trên mạng xã hội, có 4 quy tắc ứng xử chung (Tôn trọng, tuân thủ pháp luật; Lành mạnh; An toàn, bảo mật thông tin; Trách nhiệm).'
+            },
+            // Bài 9 - Đúng/Sai
+            {
+                id: 'b9_tf_1', lesson: 9, type: 'tf', num: 'Câu 1 (Đúng/Sai)',
+                text: 'Quy tắc ứng xử trong môi trường số bao gồm tôn trọng pháp luật, chia sẻ thông tin chính thống, và hành động có trách nhiệm.',
+                items: [
+                    { label: 'a', text: 'Khi tham gia mạng xã hội, chia sẻ bất kỳ thông tin nào mà mình thích là điều nên làm để tăng tương tác.', answer: false },
+                    { label: 'b', text: 'Tuân thủ pháp luật là một quy tắc cơ bản khi giao tiếp và ứng xử trong môi trường số.', answer: true },
+                    { label: 'c', text: 'Chia sẻ thông tin có nguồn gốc rõ ràng và đáng tin cậy là một hành vi ứng xử đúng đắn trên mạng.', answer: true },
+                    { label: 'd', text: 'Việc bảo mật thông tin cá nhân là không quan trọng khi sử dụng các nền tảng trực tuyến.', answer: false }
+                ],
+                explanation: 'Ý a sai vì không được chia sẻ thông tin sai sự thật/chưa kiểm chứng; ý d sai vì bảo mật thông tin cá nhân là quy tắc rất quan trọng.'
+            },
+            {
+                id: 'b9_tf_2', lesson: 9, type: 'tf', num: 'Câu 2 (Đúng/Sai)',
+                text: 'Các nguyên tắc phòng tránh lừa đảo trên không gian số giúp người dùng bảo vệ mình trước các nguy cơ tiềm ẩn từ những kẻ lừa đảo trực tuyến.',
+                items: [
+                    { label: 'a', text: 'Nguyên tắc "Hãy chậm lại" khuyến khích người dùng cân nhắc kỹ lưỡng trước khi hành động trên mạng.', answer: true },
+                    { label: 'b', text: 'Nguyên tắc "Kiểm tra ngay" nhắc nhở người dùng kiểm tra lại thông tin từ các nguồn khác nhau trước khi đưa ra quyết định.', answer: true },
+                    { label: 'c', text: 'Nguyên tắc "Dừng lại, không gửi" khuyến khích người dùng ngừng mọi hoạt động trực tuyến nếu cảm thấy không an toàn.', answer: true },
+                    { label: 'd', text: 'Việc bỏ qua các nguyên tắc này có thể dẫn đến rủi ro bị lừa đảo hoặc mất mát thông tin cá nhân.', answer: true }
+                ],
+                explanation: 'Cả 4 phát biểu a, b, c, d đều phản ánh chính xác ý nghĩa của bộ 3 nguyên tắc phòng tránh lừa đảo trên không gian số.'
+            },
+
+            // ================= BÀI 10 =================
+            {
+                id: 'b10_mcq_1', lesson: 10, type: 'mcq', num: 'Câu 1',
+                text: 'Cập nhật dữ liệu là gì?',
+                options: [
+                    'Là xóa hết dữ liệu trong bảng số liệu của file đó đi',
+                    'Là ghi lại thông tin, cập nhật thêm thông tin, hoặc xóa bỏ đi thông tin nào đó trong bảng số liệu của một file',
+                    'Là trích xuất file dữ liệu từ word sang pdf',
+                    'Là biến đổi dữ liệu này sang dữ liệu khác'
+                ],
+                correct: 1, // B
+                explanation: 'Cập nhật dữ liệu bao gồm 3 thao tác cơ bản: thêm mới (bổ sung), chỉnh sửa và xóa bỏ dữ liệu.'
+            },
+            {
+                id: 'b10_mcq_2', lesson: 10, type: 'mcq', num: 'Câu 2',
+                text: 'Để khắc phục tình trạng nhập các dữ liệu bằng tay, người ta tạo ra cái gì để nhập dữ liệu tự động?',
+                options: [
+                    'Mã vạch chứa thông tin sản phẩm',
+                    'Máy tính sách tay nhỏ gọn',
+                    'Điện thoại',
+                    'E-sim'
+                ],
+                correct: 0, // A
+                explanation: 'Mã vạch (Barcode/QR code) kết hợp máy quét giúp thu thập và nhập dữ liệu sản phẩm tự động, nhanh chóng và chính xác.'
+            },
+            {
+                id: 'b10_mcq_3', lesson: 10, type: 'mcq', num: 'Câu 3',
+                text: 'Chọn đáp án đúng và đủ nhất: Ngôn ngữ thao tác dữ liệu bao gồm các lệnh cho phép?',
+                options: [
+                    'Nhập, sửa, xóa dữ liệu',
+                    'Khai báo kiểu, cấu trúc, các ràng buộc trên dữ liệu của CSDL',
+                    'Khai thác dữ liệu như: tìm kiếm, sắp xếp, kết xuất báo cáo…',
+                    'Nhập, sửa, xóa dữ liệu và các thao tác khai thác dữ liệu như: tìm kiếm, sắp xếp, kết xuất báo cáo…'
+                ],
+                correct: 3, // D
+                explanation: 'Ngôn ngữ thao tác dữ liệu (DML) hỗ trợ đầy đủ việc cập nhật (nhập, sửa, xóa) và khai thác dữ liệu (tìm kiếm, sắp xếp, báo cáo...).'
+            },
+            {
+                id: 'b10_mcq_4', lesson: 10, type: 'mcq', num: 'Câu 4',
+                text: 'Dữ liệu lưu trữ có đặc điểm gì?',
+                options: [
+                    'Không thể xóa',
+                    'Có thể được cập nhật thường xuyên',
+                    'Không hể trích xuất thành dạng file khác',
+                    'Không thể sửa'
+                ],
+                correct: 1, // B
+                explanation: 'Dữ liệu lưu trữ phục vụ quản lý luôn biến động theo thực tế nên cần có khả năng cập nhật thường xuyên.'
+            },
+            {
+                id: 'b10_mcq_5', lesson: 10, type: 'mcq', num: 'Câu 5',
+                text: 'Nếu muốn quản lý một nhà hàng, một đơn vị hay một tổ chức nào đó có lượng sản phẩm lớn. Để giảm bớt thời gian, công sức, nhân lực và tiền bạc, cần có ….?',
+                options: [
+                    'Nhiều nhân viên',
+                    'Thu thập dữ liệu tự động',
+                    'Giải nén dữ liệu bị động',
+                    'Quản lý chi tiêu'
+                ],
+                correct: 1, // B
+                explanation: 'Thu thập dữ liệu tự động (qua máy quét mã vạch, cảm biến, phần mềm POS...) giúp tiết kiệm tối đa nhân lực, thời gian và chi phí.'
+            },
+            {
+                id: 'b10_mcq_6', lesson: 10, type: 'mcq', num: 'Câu 6',
+                text: 'Tại sao cần cập nhật dữ liệu thường xuyên?',
+                options: [
+                    'Để nắm bắt, quản lý, theo dõi và xử lý kịp thời các thông tin về dữ liệu',
+                    'Để thay đổi dữ liệu',
+                    'Dễ dàng xóa dữ liệu mới đi',
+                    'Để bán hàng tốt hơn'
+                ],
+                correct: 0, // A
+                explanation: 'Cập nhật dữ liệu kịp thời đảm bảo thông tin phản ánh đúng thực tế hiện tại, giúp quản lý và ra quyết định chính xác.'
+            },
+            {
+                id: 'b10_mcq_7', lesson: 10, type: 'mcq', num: 'Câu 7',
+                text: 'Ai có thể xem được phần lưu trữ dữ liệu?',
+                options: [
+                    'Người tạo ra máy tính',
+                    'Người tạo ra dữ liệu',
+                    'Người cung cấp internet',
+                    'Người tạo ra bộ quản trị dữu liệu'
+                ],
+                correct: 1, // B
+                explanation: 'Người tạo ra dữ liệu (chủ sở hữu/người quản lý hợp pháp của dữ liệu đó) có quyền truy cập và xem phần lưu trữ dữ liệu.'
+            },
+            {
+                id: 'b10_mcq_8', lesson: 10, type: 'mcq', num: 'Câu 8',
+                text: 'Dữ liệu chưa lưu nhưng bị xóa có phục hồi lại được như cũ không?',
+                options: [
+                    'Có',
+                    'Không vì đã xóa là mất',
+                    'Không vì dữ liệu chỉ lưu được chứ không xóa được',
+                    'Không vì dữ liệu chưa được lưu'
+                ],
+                correct: 3, // D
+                explanation: 'Dữ liệu chưa được ghi vào bộ nhớ lưu trữ (mới chỉ nằm tạm trên RAM) thì khi bị xóa/mất sẽ không thể khôi phục lại.'
+            },
+            {
+                id: 'b10_mcq_9', lesson: 10, type: 'mcq', num: 'Câu 9',
+                text: 'Những nhiệm vụ nào dưới đây không thuộc nhiệm vụ của công cụ kiểm soát, điều khiển truy cập vào cơ sở dữ liệu (CSDL)?',
+                options: [
+                    'Duy trì tính nhất quán của CSDL',
+                    'Cập nhật (thêm, sửa, xóa dữ liệu)',
+                    'Khôi phục CSDL khi có sự cố',
+                    'Phát hiện và ngăn chặn sự truy cập không được phép'
+                ],
+                correct: 1, // B
+                explanation: 'Cập nhật (thêm, sửa, xóa dữ liệu) là chức năng của bộ xử lý truy vấn/thao tác dữ liệu, không thuộc công cụ kiểm soát điều khiển truy cập.'
+            },
+            // Bài 10 - Điền từ (Tự luận)
+            {
+                id: 'b10_fill_1', lesson: 10, type: 'fill', num: 'Câu 1 (Điền từ)',
+                prompt: 'Điền từ thích hợp vào các chỗ trống (1), (2), (3), (4):',
+                template: '“Quản lý kết quả học tập của học sinh từ {{1}} đến {{2}} của lớp cho thấy nhu cầu lưu trữ dữ liệu và {{3}} rất đang dạng. Trên thực tế còn rất nhiều các lĩnh vực hoạt động khác cần có nhu cầu này, chẳng hạn như bệnh viện là các {{4}} về bệnh nhân đến khám, chữa bệnh, các loại thuốc, vật tư y tế, được mua và sử dụng”.',
+                blanks: [
+                    'bảng điểm môn học',
+                    'bảng điểm chung',
+                    'khai thác thông tin',
+                    'dữ liệu'
+                ],
+                explanation: 'Trình tự điền đúng theo SGK Tin học 11: (1) bảng điểm môn học, (2) bảng điểm chung, (3) khai thác thông tin, (4) dữ liệu.'
+            },
+            {
+                id: 'b10_fill_2', lesson: 10, type: 'fill', num: 'Câu 2 (Điền từ)',
+                prompt: 'Điền từ thích hợp vào các chỗ trống (1), (2), (3), (4):',
+                template: '{{1}} là phương pháp sử dụng để {{2}}, giúp {{3}} kỹ và tỉ mỉ nhiều khía cạnh của tổ chức như lịch sử phát triển, tình trạng tài chính, các tiêu chuẩn, định mức, cấu trúc, thứ bậc, vai trò và nhiệm vụ của các thành viên. Nội dung và hình dạng các {{4}} vào ra.',
+                blanks: [
+                    'nghiên cứu tài liệu',
+                    'thu thập thông tin',
+                    'nghiên cứu',
+                    'thông tin'
+                ],
+                explanation: 'Trình tự điền đúng: (1) nghiên cứu tài liệu, (2) thu thập thông tin, (3) nghiên cứu, (4) thông tin.'
+            },
+
+            // ================= BÀI 11 =================
+            {
+                id: 'b11_mcq_1', lesson: 11, type: 'mcq', num: 'Câu 1',
+                text: 'Tổ chức lưu trữ dữ liệu là gì?',
+                options: [
+                    'Quá trình sao lưu dữ liệu',
+                    'Cách tổ chức các tập tin dữ liệu trên máy tính',
+                    'Công nghệ đảm bảo an toàn dữ liệu',
+                    'Quá trình tải lên dữ liệu lên mạng'
+                ],
+                correct: 1, // B
+                explanation: 'Tổ chức lưu trữ dữ liệu là cách thức sắp xếp, tổ chức các tập tin dữ liệu trên thiết bị lưu trữ của máy tính.'
+            },
+            {
+                id: 'b11_mcq_2', lesson: 11, type: 'mcq', num: 'Câu 2',
+                text: 'Tổ chức lưu trữ dữ liệu như thế nào giúp cho việc tìm kiếm và truy xuất dữ liệu trở nên nhanh chóng hơn?',
+                options: [
+                    'Tổ chức theo thứ tự bảng chữ cái',
+                    'Tổ chức theo thứ tự ngày tháng',
+                    'Tổ chức theo thứ tự địa chỉ đường',
+                    'Tổ chức theo thứ tự khóa chính'
+                ],
+                correct: 3, // D
+                explanation: 'Tổ chức và đánh chỉ mục theo khóa chính giúp định vị bản ghi duy nhất và truy xuất dữ liệu cực nhanh.'
+            },
+            {
+                id: 'b11_mcq_3', lesson: 11, type: 'mcq', num: 'Câu 3',
+                text: 'Tại sao cần phải tổ chức lưu trữ dữ liệu?',
+                options: [
+                    'Để dễ dàng tìm kiếm và truy xuất dữ liệu',
+                    'Để giảm dung lượng lưu trữ',
+                    'Để bảo vệ dữ liệu tránh bị mất mát',
+                    'Để tăng tốc độ truy cập vào dữ liệu'
+                ],
+                correct: 0, // A
+                explanation: 'Mục tiêu cốt lõi của việc tổ chức lưu trữ dữ liệu khoa học là giúp quản lý, tìm kiếm và truy xuất thông tin dễ dàng, thuận tiện.'
+            },
+            {
+                id: 'b11_mcq_4', lesson: 11, type: 'mcq', num: 'Câu 4',
+                text: 'Tổ chức lưu trữ dữ liệu nào được sử dụng phổ biến nhất trong các hệ quản trị cơ sở dữ liệu quan hệ?',
+                options: [
+                    'Tổ chức theo thứ tự bảng chữ cái',
+                    'Tổ chức theo thứ tự ngày tháng',
+                    'Tổ chức theo thứ tự địa chỉ đường',
+                    'Tổ chức theo thứ tự khóa chính'
+                ],
+                correct: 3, // D
+                explanation: 'Trong các hệ QTCSDL quan hệ, dữ liệu trong bảng thường được tổ chức lưu trữ gắn với khóa chính (Primary Key).'
+            },
+            {
+                id: 'b11_mcq_5', lesson: 11, type: 'mcq', num: 'Câu 5',
+                text: 'Khái niệm "Database" có nghĩa là gì?',
+                options: [
+                    'Một tài liệu văn bản chứa dữ liệu',
+                    'Một hệ thống quản lý cơ sở dữ liệu',
+                    'Một thư mục chứa các tập tin dữ liệu',
+                    'Một ổ đĩa cứng lưu trữ dữ liệu'
+                ],
+                correct: 1, // B
+                explanation: 'Theo đáp án đề cương, Database được hiểu là một hệ thống lưu trữ và quản lý cơ sở dữ liệu có cấu trúc.'
+            },
+            {
+                id: 'b11_mcq_6', lesson: 11, type: 'mcq', num: 'Câu 6',
+                text: 'Trong một hệ thống cơ sở dữ liệu, khái niệm "Table" tương đương với gì?',
+                options: [
+                    'Một tập tin chứa dữ liệu',
+                    'Một bảng chứa các hàng và cột dữ liệu',
+                    'Một thư mục chứa nhiều tập tin dữ liệu',
+                    'Một hệ thống lưu trữ đám mây'
+                ],
+                correct: 1, // B
+                explanation: 'Table (Bảng) là cấu trúc cơ bản trong CSDL gồm các hàng (bản ghi) và các cột (trường thuộc tính).'
+            },
+            {
+                id: 'b11_mcq_7', lesson: 11, type: 'mcq', num: 'Câu 7',
+                text: 'Phương pháp tổ chức lưu trữ dữ liệu phổ biến nhất là gì?',
+                options: [
+                    'Tổ chức theo dạng hình thức',
+                    'Tổ chức theo dạng thời gian',
+                    'Tổ chức theo dạng vật lý',
+                    'Tổ chức theo dạng địa lý'
+                ],
+                correct: 2, // C
+                explanation: 'Tổ chức lưu trữ dữ liệu trên thiết bị nhớ vật lý (tổ chức theo dạng vật lý) là phương pháp nền tảng phổ biến nhất.'
+            },
+            {
+                id: 'b11_mcq_8', lesson: 11, type: 'mcq', num: 'Câu 8',
+                text: 'Tổ chức lưu trữ dữ liệu được sử dụng phổ biến nhất trong hệ thống cơ sở dữ liệu quan hệ là gì?',
+                options: [
+                    'Tổ chức theo hướng đối tượng',
+                    'Tổ chức theo hướng hàng',
+                    'Tổ chức theo hướng cột',
+                    'Tổ chức theo hướng dịch vụ'
+                ],
+                correct: 1, // B
+                explanation: 'Các hệ CSDL quan hệ truyền thống tổ chức lưu trữ bản ghi theo hướng hàng (Row-oriented).'
+            },
+            {
+                id: 'b11_mcq_9', lesson: 11, type: 'mcq', num: 'Câu 9',
+                text: 'Cơ sở dữ liệu là gì?',
+                options: [
+                    'Là một phần mềm',
+                    'Là một tập hợp các hệ thống phần mề',
+                    'Là một phần cứng',
+                    'Là một tập hợp các tệp tin lưu trữ dữ liệu'
+                ],
+                correct: 3, // D
+                explanation: 'Cơ sở dữ liệu (CSDL) là một tập hợp các dữ liệu có liên quan với nhau, được lưu trữ có tổ chức dưới dạng các tệp tin trên máy tính.'
+            },
+            // Bài 11 - Đúng/Sai
+            {
+                id: 'b11_tf_1', lesson: 11, type: 'tf', num: 'Câu 1 (Đúng/Sai)',
+                text: 'Yêu cầu tổ chức lưu trữ dữ liệu một cách khoa học bao gồm việc hạn chế dư thừa dữ liệu và đảm bảo tính nhất quán, đồng thời duy trì sự độc lập giữa phần mềm và dữ liệu.',
+                items: [
+                    { label: 'a', text: 'Lưu trữ dữ liệu hai lần cho cùng một thông tin là cách hiệu quả để đảm bảo dữ liệu không bị mất.', answer: false },
+                    { label: 'b', text: 'Tính nhất quán dữ liệu đòi hỏi không có mâu thuẫn trong các giá trị dữ liệu được lưu trữ.', answer: true },
+                    { label: 'c', text: 'Phần mềm có thể cần phải sửa đổi nếu có sự thay đổi về cách thức tổ chức dữ liệu lưu trữ.', answer: true },
+                    { label: 'd', text: 'Tổ chức dữ liệu độc lập với phần mềm giúp dễ dàng bảo trì và phát triển hệ thống.', answer: true }
+                ],
+                explanation: 'Ý a sai vì lưu trùng lặp cùng một thông tin gây dư thừa dữ liệu và dễ dẫn đến mâu thuẫn khi cập nhật (sao lưu dự phòng khác với dư thừa dữ liệu).'
+            },
+            {
+                id: 'b11_tf_2', lesson: 11, type: 'tf', num: 'Câu 2 (Đúng/Sai)',
+                text: 'Sự phụ thuộc giữa phần mềm và dữ liệu có thể gây ra khó khăn trong việc bảo trì và phát triển hệ thống nếu không được tổ chức đúng cách.',
+                items: [
+                    { label: 'a', text: 'Sự phụ thuộc giữa phần mềm và dữ liệu không ảnh hưởng đến khả năng bảo trì hệ thống.', answer: false },
+                    { label: 'b', text: 'Thay đổi cách thức lưu trữ dữ liệu mà không sửa đổi phần mềm có thể gây ra lỗi trong quá trình sử dụng.', answer: true },
+                    { label: 'c', text: 'Độc lập giữa phần mềm và dữ liệu giúp xây dựng, bảo trì và phát triển phần mềm dễ dàng hơn.', answer: true },
+                    { label: 'd', text: 'Khi dữ liệu được tổ chức một cách có cấu trúc, phần mềm không cần quan tâm đến cách thức lưu trữ chi tiết.', answer: true }
+                ],
+                explanation: 'Ý a sai vì nếu phần mềm phụ thuộc chặt chẽ vào dữ liệu thì mỗi khi cấu trúc dữ liệu thay đổi sẽ phải sửa lại phần mềm, gây khó khăn cho bảo trì.'
+            },
+
+            // ================= BÀI 12 =================
+            {
+                id: 'b12_mcq_1', lesson: 12, type: 'mcq', num: 'Câu 1',
+                text: 'Hệ quản trị cơ sở dữ liệu (QTCSDL) là?',
+                options: [
+                    'Phần mềm cung cấp phương thức để bảo trì, cập nhật và truy xuất dữ liệu cảu CSDL, bảo mật và an toàn dữ liệu',
+                    'Phần mềm cung cấp phương thức để lưu trữ, cập nhật và truy xuất dữ liệu cảu CSDL, bảo mật và an toàn dữ liệu',
+                    'Phần mềm cung cấp phương thức để phân tán, cập nhật và truy xuất dữ liệu cảu CSDL, bảo mật và an toàn dữ liệu',
+                    'Phần mềm cung cấp phương thức để kiểm soát, cập nhật và truy xuất dữ liệu cảu CSDL, bảo mật và an toàn dữ liệu'
+                ],
+                correct: 1, // B
+                explanation: 'Hệ QTCSDL là phần mềm cung cấp phương thức để lưu trữ, cập nhật và truy xuất dữ liệu của CSDL, đồng thời đảm bảo bảo mật và an toàn dữ liệu.'
+            },
+            {
+                id: 'b12_mcq_2', lesson: 12, type: 'mcq', num: 'Câu 2',
+                text: 'Hệ QTCSDL có mấy chức năng?',
+                options: [
+                    '1',
+                    '4',
+                    '2',
+                    '3'
+                ],
+                correct: 3, // D
+                explanation: 'Hệ QTCSDL có 3 nhóm chức năng chính: (1) Định nghĩa dữ liệu, (2) Cập nhật và khai thác dữ liệu, (3) Bảo mật, an toàn dữ liệu.'
+            },
+            {
+                id: 'b12_mcq_3', lesson: 12, type: 'mcq', num: 'Câu 3',
+                text: 'Phần mềm ứng dụng CSDL là?',
+                options: [
+                    'Phần mềm được xây dựng tương tác với hệ QTCSDL nhằm mục đích hỗ trợ người dùng khai thác thông tin từ CSDL một cách thuận tiện theo các yêu cầu xác định',
+                    'Phần mềm được xây dựng tương tác với hệ QTCSDL nhằm mục đích hỗ trợ người dùng khai thác thông tin từ CSDL một cách bất tiện theo các yêu cầu xác định',
+                    'Phần mềm được xây dựng đối kháng với hệ QTCSDL nhằm mục đích hỗ trợ người dùng khai thác thông tin từ CSDL một cách thuận tiện theo các yêu cầu xác định',
+                    'Phần mềm được xây dựng tương tác với hệ QTCSDL nhằm mục đích đánh giá người dùng khai thác thông tin từ CSDL một cách thuận tiện theo các yêu cầu xác định'
+                ],
+                correct: 0, // A
+                explanation: 'Phần mềm ứng dụng CSDL đóng vai trò giao diện trung gian tương tác với hệ QTCSDL giúp người dùng cuối khai thác thông tin thuận tiện.'
+            },
+            {
+                id: 'b12_mcq_4', lesson: 12, type: 'mcq', num: 'Câu 4',
+                text: 'Một hệ cơ sở dữ liệu có mấy thành phần?',
+                options: [
+                    '4',
+                    '2',
+                    '1',
+                    '3'
+                ],
+                correct: 3, // D
+                explanation: 'Một hệ cơ sở dữ liệu hoàn chỉnh gồm 3 thành phần: Cơ sở dữ liệu (CSDL), Hệ quản trị CSDL, và Các phần mềm ứng dụng CSDL.'
+            },
+            {
+                id: 'b12_mcq_5', lesson: 12, type: 'mcq', num: 'Câu 5',
+                text: 'Hệ CSDL tập trung là?',
+                options: [
+                    'CSDL được lưu trữ phân tán trên nhiều máy tính',
+                    'CSDL được lưu trữ tập trung trên một máy tính',
+                    'CSDL được lưu trữ tập trung trên nhiều máy tính',
+                    'CSDL được lưu trữ phân tán trên một máy tính'
+                ],
+                correct: 1, // B
+                explanation: 'Trong hệ CSDL tập trung, toàn bộ CSDL được lưu trữ tập trung tại một máy tính duy nhất.'
+            },
+            {
+                id: 'b12_mcq_6', lesson: 12, type: 'mcq', num: 'Câu 6',
+                text: 'CSDL phân tán là gì?',
+                options: [
+                    'Tập hợp dữ liệu được tập trung trên các trạm khác nhau của một mạng máy tính',
+                    'Tập hợp dữ liệu được phân tán trên các trạm khác nhau của một mạng máy tính',
+                    'Tập hợp dữ liệu được phân tán trên một trạm của một mạng máy tính',
+                    'Tập hợp dữ liệu được phân tán trên một trạm khác nhau của hai mạng máy tính'
+                ],
+                correct: 1, // B
+                explanation: 'CSDL phân tán là tập hợp dữ liệu có liên quan logic nhưng được lưu trữ phân tán trên các trạm khác nhau của một mạng máy tính.'
+            },
+            {
+                id: 'b12_mcq_7', lesson: 12, type: 'mcq', num: 'Câu 7',
+                text: 'Ứng dụng cục bộ là?',
+                options: [
+                    'Ứng dụng chạy tại một trạm và chỉ sử dụng dữ liệu cục bộ của trạm này để cho ra kết quả cuối cùng',
+                    'Ứng dụng chạy tại nhiều trạm và chỉ sử dụng dữ liệu cục bộ của trạm này để cho ra kết quả cuối cùng',
+                    'Ứng dụng chạy tại một trạm và chỉ sử dụng dữ liệu cục bộ của trạm này để cho ra kết quả đầu tiên',
+                    'Ứng dụng chạy tại ba trạm và không sử dụng dữ liệu cục bộ của trạm này để cho ra kết quả cuối cùng'
+                ],
+                correct: 0, // A
+                explanation: 'Ứng dụng cục bộ chỉ chạy trên một trạm và chỉ truy xuất dữ liệu lưu tại chính trạm đó.'
+            },
+            {
+                id: 'b12_mcq_8', lesson: 12, type: 'mcq', num: 'Câu 8',
+                text: 'Ứng dụng toàn cục là?',
+                options: [
+                    'Ứng dụng chạy tại hai trạm và sử dụng dữ liệu của một trạm để cho ra kết quả cuối cùng',
+                    'Ứng dụng chạy tại một trạm và sử dụng dữ liệu của ít nhất hai trạm để cho ra kết quả cuối cùng',
+                    'Ứng dụng chạy tại một trạm và sử dụng dữ liệu của một trạm để cho ra kết quả cuối cùng',
+                    'Ứng dụng chạy tại nhiều trạm và sử dụng dữ liệu của ít nhất một trạm để cho ra kết quả cuối cùng'
+                ],
+                correct: 1, // B
+                explanation: 'Ứng dụng toàn cục chạy tại một trạm nhưng khai thác dữ liệu từ ít nhất hai trạm trở lên trong mạng để tổng hợp kết quả.'
+            },
+            {
+                id: 'b12_mcq_9', lesson: 12, type: 'mcq', num: 'Câu 9',
+                text: 'Hệ CSDL tập trung và hệ CSDL phân tán thì hệ nào khó thiết kế hơn?',
+                options: [
+                    'Không so sánh được',
+                    'Hai hệ đều khó như nhau',
+                    'Hệ CSDL tập chung',
+                    'Hệ CSDL phân tán'
+                ],
+                correct: 3, // D
+                explanation: 'Hệ CSDL phân tán phức tạp hơn nhiều trong việc thiết kế phân mảnh, nhân bản dữ liệu, đồng bộ hóa và đảm bảo an toàn mạng.'
+            },
+            // Bài 12 - Điền từ (Tự luận)
+            {
+                id: 'b12_fill_1', lesson: 12, type: 'fill', num: 'Câu 1 (Điền từ)',
+                prompt: 'Điền từ thích hợp vào các chỗ trống (1), (2), (3), (4):',
+                template: 'Hệ cơ sở dữ liệu (Hệ CSDL) bao gồm {{1}}, {{2}} và {{3}} CSDL, tạo thành một {{4}} quản lý dữ liệu hoàn chỉnh.',
+                blanks: [
+                    'Hệ QTCSDL',
+                    'CSDL',
+                    'các phần mềm ứng dụng',
+                    'hệ thống'
+                ],
+                explanation: '3 thành phần của Hệ CSDL gồm: (1) Hệ QTCSDL, (2) CSDL và (3) các phần mềm ứng dụng CSDL, tạo thành một (4) hệ thống hoàn chỉnh.'
+            },
+            {
+                id: 'b12_fill_2', lesson: 12, type: 'fill', num: 'Câu 2 (Điền từ)',
+                prompt: 'Điền từ thích hợp vào các chỗ trống (1), (2), (3), (4):',
+                template: '{{1}} là hệ thống trong đó CSDL được lưu trữ tập trung trên {{2}}, mang lại một số lợi ích nhưng cũng có những hạn chế. {{3}} là hệ thống trong đó CSDL được lưu trữ trên {{4}} trong một mạng, mang lại một số ưu điểm nhưng cũng có những thách thức.',
+                blanks: [
+                    'Hệ cơ sở dữ liệu tập trung',
+                    'một máy tính duy nhất',
+                    'Hệ cơ sở dữ liệu phân tán',
+                    'nhiều máy tính khác nhau'
+                ],
+                explanation: 'Trình tự điền đúng: (1) Hệ cơ sở dữ liệu tập trung, (2) một máy tính duy nhất, (3) Hệ cơ sở dữ liệu phân tán, (4) nhiều máy tính khác nhau.'
+            },
+
+            // ================= BÀI 13 =================
+            {
+                id: 'b13_mcq_1', lesson: 13, type: 'mcq', num: 'Câu 1',
+                text: 'Cơ sở dữ liệu (CSDL) quan hệ là?',
+                options: [
+                    'Là CSDL lưu trữ dưới dạng các bảng có không quan hệ với nhau',
+                    'Là CSDL lưu trữ dưới dạng các bảng có quan hệ với nhau',
+                    'Giống hệt với CSDL phân tán',
+                    'Là CSDL phân tích dưới dạng các bảng có quan hệ với nhau'
+                ],
+                correct: 1, // B
+                explanation: 'CSDL quan hệ là CSDL tổ chức lưu trữ dữ liệu dưới dạng các bảng có mối quan hệ (liên kết) với nhau.'
+            },
+            {
+                id: 'b13_mcq_2', lesson: 13, type: 'mcq', num: 'Câu 2',
+                text: 'Bản ghi là?',
+                options: [
+                    'Tập hợp các thông tin về nhiều đối tượng cụ thể được quản lý trong filex',
+                    'Tập hợp các thông tin về nhiều đối tượng cụ thể được quản lý trong bảng',
+                    'Tập hợp các thông tin về một đối tượng không cụ thể được quản lý trong bảng',
+                    'Tập hợp các thông tin về một đối tượng cụ thể được quản lý trong bảng'
+                ],
+                correct: 3, // D
+                explanation: 'Mỗi hàng trong bảng được gọi là một bản ghi (Record), lưu trữ thông tin về một đối tượng cụ thể được quản lý.'
+            },
+            {
+                id: 'b13_mcq_3', lesson: 13, type: 'mcq', num: 'Câu 3',
+                text: 'Trường thể hiện cái gì?',
+                options: [
+                    'Thuộc tính của đối tưởng',
+                    'Chức năng của đối tượng',
+                    'Khả năng phân tán của đối tượng',
+                    'Khả năng lưu của đối tượng'
+                ],
+                correct: 0, // A
+                explanation: 'Mỗi cột trong bảng được gọi là một trường (Field), thể hiện một thuộc tính của đối tượng.'
+            },
+            {
+                id: 'b13_mcq_4', lesson: 13, type: 'mcq', num: 'Câu 4',
+                text: 'Một bảng có thể có bao nhiêu khóa?',
+                options: [
+                    '4',
+                    '2',
+                    '1',
+                    'Nhiều khóa'
+                ],
+                correct: 3, // D
+                explanation: 'Một bảng có thể có nhiều khóa (các khóa dự tuyển/khóa ngoại), trong đó người thiết kế chọn một khóa làm khóa chính.'
+            },
+            {
+                id: 'b13_mcq_5', lesson: 13, type: 'mcq', num: 'Câu 5',
+                text: 'Kết quả của các thao tác dữ liệu là?',
+                options: [
+                    'Một biểu thức',
+                    'Một quan hệ',
+                    'Một File',
+                    'Nhiều quan hệ'
+                ],
+                correct: 1, // B
+                explanation: 'Trong mô hình quan hệ, kết quả của các phép toán/thao tác truy vấn dữ liệu trên bảng luôn cho ra một bảng mới (một quan hệ).'
+            },
+            {
+                id: 'b13_mcq_6', lesson: 13, type: 'mcq', num: 'Câu 6',
+                text: 'CSDL quan hệ có hai loại khóa là?',
+                options: [
+                    'Khóa chính, khóa phụ',
+                    'Khóa chính, khóa ngoài',
+                    'Khóa trong, khóa ngoài',
+                    'Khóa trong, khóa phụ'
+                ],
+                correct: 1, // B
+                explanation: 'Hai loại khóa cơ bản trong CSDL quan hệ là Khóa chính (Primary Key) và Khóa ngoài (Foreign Key).'
+            },
+            {
+                id: 'b13_mcq_7', lesson: 13, type: 'mcq', num: 'Câu 7',
+                text: 'Liên kết dữ liệu là?',
+                options: [
+                    'Sử dụng khóa ngoài của bảng để thực hiện ghép nối dữ liệu hai bảng với nhau',
+                    'Sử dụng khóa chính của bảng để thực hiện ghép nối dữ liệu hai cột với nhau',
+                    'Sử dụng khóa ngoài của bảng để thực hiện ghép nối dữ liệu hai hàng với nhau',
+                    'Sử dụng khóa chính của bảng để thực hiện ghép nối dữ liệu hai bảng với nhau'
+                ],
+                correct: 0, // A
+                explanation: 'Liên kết dữ liệu giữa hai bảng được thực hiện thông qua trường khóa ngoài của bảng này tham chiếu tới khóa chính của bảng kia.'
+            },
+            {
+                id: 'b13_mcq_8', lesson: 13, type: 'mcq', num: 'Câu 8',
+                text: 'Việc xác định kiểu dữ liệu của các trường có mục đích gì?',
+                options: [
+                    'Biết thông tin của dữ liệu',
+                    'Biết người dùng là ai',
+                    'Hạn chế việc lãng phí dung lượng dữ liệu, kiểm soát tính đúng đắn về logic của dữ liệu được nhập vào bảng',
+                    'Biết rõ nguồn gốc của dữ liệu và kiểm soát người dùng'
+                ],
+                correct: 2, // C
+                explanation: 'Khai báo kiểu dữ liệu chuẩn cho từng trường giúp tối ưu dung lượng bộ nhớ và kiểm soát tính hợp lệ logic khi nhập liệu.'
+            },
+            {
+                id: 'b13_mcq_9', lesson: 13, type: 'mcq', num: 'Câu 9',
+                text: 'Kiểu dữ liệu của mỗi trường là?',
+                options: [
+                    'Không xác định được',
+                    'Lúc cùng lúc khác',
+                    'Khác nhau hoàn toàn',
+                    'Cùng một kiểu'
+                ],
+                correct: 3, // D
+                explanation: 'Tất cả các giá trị nằm trong cùng một cột (một trường) đều phải có cùng một kiểu dữ liệu.'
+            },
+            // Bài 13 - Đúng/Sai
+            {
+                id: 'b13_tf_1', lesson: 13, type: 'tf', num: 'Câu 1 (Đúng/Sai)',
+                text: 'Cơ sở dữ liệu quan hệ lưu trữ dữ liệu dưới dạng các bảng có quan hệ với nhau, giúp quản lý thông tin một cách hiệu quả và có cấu trúc.',
+                items: [
+                    { label: 'a', text: 'CSDL quan hệ tổ chức dữ liệu dưới dạng bảng, trong đó các hàng và cột được gọi lần lượt là bản ghi và trường.', answer: true },
+                    { label: 'b', text: 'Mỗi hàng trong bảng CSDL quan hệ đại diện cho một đối tượng dữ liệu, và các cột đại diện cho các thuộc tính của đối tượng đó.', answer: true },
+                    { label: 'c', text: 'Các bảng trong CSDL quan hệ không cần phải có thuộc tính chung để có thể liên kết với nhau.', answer: false },
+                    { label: 'd', text: 'Dữ liệu trong CSDL quan hệ có thể được tổ chức một cách phi cấu trúc để phù hợp với nhiều kiểu lưu trữ khác nhau.', answer: false }
+                ],
+                explanation: 'Ý c sai vì hai bảng muốn liên kết được với nhau bắt buộc phải có thuộc tính chung (khóa ngoài - khóa chính); ý d sai vì CSDL quan hệ có cấu trúc chặt chẽ.'
+            },
+            {
+                id: 'b13_tf_2', lesson: 13, type: 'tf', num: 'Câu 2 (Đúng/Sai)',
+                text: 'Các trường và kiểu dữ liệu trong CSDL quan hệ giúp đảm bảo dữ liệu được tổ chức một cách logic và hiệu quả, tránh lãng phí tài nguyên.',
+                items: [
+                    { label: 'a', text: 'Mỗi trường trong bảng CSDL có thể chứa các giá trị thuộc nhiều kiểu dữ liệu khác nhau.', answer: false },
+                    { label: 'b', text: 'Kiểu dữ liệu của trường giúp hạn chế việc nhập dữ liệu sai về mặt logic trong bảng.', answer: true },
+                    { label: 'c', text: 'Sử dụng kiểu dữ liệu nhất quán trong các trường giúp tiết kiệm dung lượng lưu trữ.', answer: true },
+                    { label: 'd', text: 'Việc lựa chọn kiểu dữ liệu không ảnh hưởng đến hiệu quả và tính đúng đắn của dữ liệu được lưu trữ trong bảng.', answer: false }
+                ],
+                explanation: 'Ý a sai vì mọi giá trị trong cùng một trường phải thuộc cùng một kiểu dữ liệu; ý d sai vì lựa chọn kiểu dữ liệu ảnh hưởng trực tiếp đến dung lượng và tính toàn vẹn dữ liệu.'
+            }
+        ];
+
+        /**
+         * 3. BỘ ĐIỀU KHIỂN ỨNG DỤNG ÔN TẬP (APP CONTROLLER)
+         */
+        class Tin11ExamApp {
+            constructor() {
+                this.STORAGE_KEY = 'tin11_hk1_progress_v1';
+                this.progress = this.loadProgress(); // { solvedIds: [], wrongIds: [], statsById: {} }
+
+                // Trạng thái bộ lọc trên Dashboard
+                this.filterLesson = 'all'; // 'all' | '8'..'13'
+                this.filterType = 'all';   // 'all' | 'mcq' | 'tf' | 'fill'
+                this.shuffleQuestions = false;
+
+                // Trạng thái phiên làm bài
+                this.view = 'dashboard'; // 'dashboard' | 'session' | 'summary'
+                this.session = {
+                    mode: 'practice', // 'practice' (Ôn tập tức thì) | 'exam' (Thi thử tính giờ)
+                    title: '',
+                    questions: [],
+                    currentIdx: 0,
+                    answers: {},     // { [qId]: value } (MCQ: number, TF: {0:bool..}, FILL: [str,str,str,str])
+                    checked: {},     // { [qId]: true } (dùng cho chế độ practice khi đã bấm kiểm tra / chọn đáp án)
+                    flagged: {},     // { [qId]: true }
+                    timerInterval: null,
+                    secondsLeft: 1800, // 30 phút = 1800s
+                    submitted: false
+                };
+
+                this.initTheme();
+                this.updateHeaderIcons();
+                this.render();
+            }
+
+            // Quản lý Dark/Light Mode
+            initTheme() {
+                const savedTheme = localStorage.getItem('tin11_theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            }
+            toggleTheme() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('tin11_theme', isDark ? 'dark' : 'light');
+                this.updateHeaderIcons();
+            }
+            toggleSound() {
+                sound.enabled = !sound.enabled;
+                localStorage.setItem('tin11_sound', sound.enabled);
+                if (sound.enabled) sound.click();
+                this.updateHeaderIcons();
+                this.toast(sound.enabled ? 'Đã bật âm thanh phản hồi' : 'Đã tắt âm thanh', 'info');
+            }
+            updateHeaderIcons() {
+                const isDark = document.documentElement.classList.contains('dark');
+                const themeBtn = document.getElementById('theme-toggle-btn');
+                if (themeBtn) {
+                    themeBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+                }
+                const soundBtn = document.getElementById('sound-toggle-btn');
+                if (soundBtn) {
+                    soundBtn.innerHTML = `<i data-lucide="${sound.enabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${sound.enabled ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}"></i>`;
+                }
+                lucide.createIcons();
+            }
+
+            // Lưu & đọc tiến độ từ localStorage
+            loadProgress() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    if (raw) {
+                        const data = JSON.parse(raw);
+                        return {
+                            solvedIds: Array.isArray(data.solvedIds) ? data.solvedIds : [],
+                            wrongIds: Array.isArray(data.wrongIds) ? data.wrongIds : [],
+                            correctIds: Array.isArray(data.correctIds) ? data.correctIds : []
+                        };
+                    }
+                } catch (e) {}
+                return { solvedIds: [], wrongIds: [], correctIds: [] };
+            }
+            saveProgress() {
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.progress));
+                } catch (e) {}
+            }
+            recordQuestionOutcome(qId, isFullCorrect) {
+                if (!this.progress.solvedIds.includes(qId)) {
+                    this.progress.solvedIds.push(qId);
+                }
+                if (isFullCorrect) {
+                    if (!this.progress.correctIds.includes(qId)) {
+                        this.progress.correctIds.push(qId);
+                    }
+                    // Xóa khỏi danh sách câu làm sai nếu đã làm đúng lại
+                    this.progress.wrongIds = this.progress.wrongIds.filter(id => id !== qId);
+                } else {
+                    if (!this.progress.wrongIds.includes(qId)) {
+                        this.progress.wrongIds.push(qId);
+                    }
+                }
+                this.saveProgress();
+            }
+
+            // Chuẩn hóa chuỗi khi chấm câu điền từ
+            normalizeText(str) {
+                if (!str) return '';
+                return String(str)
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\s+/g, ' ');
+            }
+
+            // Chấm điểm chi tiết cho một câu hỏi bất kỳ
+            evaluateQuestion(q, userAns) {
+                if (q.type === 'mcq') {
+                    const isCorrect = userAns === q.correct;
+                    return {
+                        isAnswered: typeof userAns === 'number',
+                        isFullCorrect: isCorrect,
+                        score: isCorrect ? 1 : 0,
+                        maxScore: 1
+                    };
+                }
+                if (q.type === 'tf') {
+                    // Thang điểm chuẩn GDPT 2018 cho câu Đúng/Sai 4 ý:
+                    // Đúng 1 ý: 0.1đ | Đúng 2 ý: 0.25đ | Đúng 3 ý: 0.5đ | Đúng cả 4 ý: 1.0đ
+                    const ansObj = userAns || {};
+                    let correctSubCount = 0;
+                    let answeredSubCount = 0;
+                    const subResults = q.items.map((item, idx) => {
+                        const chosen = ansObj[idx];
+                        const hasChosen = typeof chosen === 'boolean';
+                        if (hasChosen) answeredSubCount++;
+                        const ok = hasChosen && chosen === item.answer;
+                        if (ok) correctSubCount++;
+                        return ok;
+                    });
+                    const scoreMap = [0, 0.1, 0.25, 0.5, 1.0];
+                    return {
+                        isAnswered: answeredSubCount > 0,
+                        isComplete: answeredSubCount === 4,
+                        isFullCorrect: correctSubCount === 4,
+                        correctSubCount,
+                        subResults,
+                        score: scoreMap[correctSubCount],
+                        maxScore: 1
+                    };
+                }
+                if (q.type === 'fill') {
+                    const arr = Array.isArray(userAns) ? userAns : ['', '', '', ''];
+                    let correctBlankCount = 0;
+                    let filledCount = 0;
+                    const blankResults = q.blanks.map((expected, idx) => {
+                        const val = arr[idx] || '';
+                        if (val.trim().length > 0) filledCount++;
+                        const ok = this.normalizeText(val) === this.normalizeText(expected);
+                        if (ok) correctBlankCount++;
+                        return ok;
+                    });
+                    return {
+                        isAnswered: filledCount > 0,
+                        isComplete: filledCount === 4,
+                        isFullCorrect: correctBlankCount === 4,
+                        correctBlankCount,
+                        blankResults,
+                        score: Number((correctBlankCount * 0.25).toFixed(2)),
+                        maxScore: 1
+                    };
+                }
+                return { isAnswered: false, isFullCorrect: false, score: 0, maxScore: 1 };
+            }
+
+            // Toast & Confirm helpers
+            toast(msg, type = 'info') {
+                const box = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                const styles = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    info: 'bg-slate-800 dark:bg-slate-700 text-white'
+                };
+                el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in ${styles[type] || styles.info}`;
+                el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${this.esc(msg)}</span>`;
+                box.appendChild(el);
+                lucide.createIcons();
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.25s';
+                    setTimeout(() => el.remove(), 250);
+                }, 2800);
+            }
+
+            confirmDialog(title, msg, onOk) {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-msg').textContent = msg;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                const close = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+                document.getElementById('confirm-cancel').onclick = close;
+                document.getElementById('confirm-ok').onclick = () => {
+                    close();
+                    onOk();
+                };
+            }
+
+            esc(s) {
+                if (s === null || s === undefined) return '';
+                return String(s)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            stopTimer() {
+                if (this.session.timerInterval) {
+                    clearInterval(this.session.timerInterval);
+                    this.session.timerInterval = null;
+                }
+            }
+
+            goHome() {
+                if (this.view === 'session' && !this.session.submitted && Object.keys(this.session.answers).length > 0) {
+                    this.confirmDialog(
+                        'Rời khỏi phiên làm bài?',
+                        'Tiến trình của bài làm hiện tại sẽ không được hoàn tất nếu bạn thoát ra trang chủ.',
+                        () => {
+                            this.stopTimer();
+                            this.view = 'dashboard';
+                            this.render();
+                        }
+                    );
+                    return;
+                }
+                this.stopTimer();
+                this.view = 'dashboard';
+                this.render();
+            }
+
+            // =========================================================================
+            // 4. MÀN HÌNH CHÍNH (DASHBOARD)
+            // =========================================================================
+            getFilteredQuestions() {
+                return QUESTION_BANK.filter(q => {
+                    const matchLesson = this.filterLesson === 'all' || String(q.lesson) === String(this.filterLesson);
+                    const matchType = this.filterType === 'all' || q.type === this.filterType;
+                    return matchLesson && matchType;
+                });
+            }
+
+            renderDashboard() {
+                const totalBank = QUESTION_BANK.length; // 66
+                const solvedCount = this.progress.solvedIds.length;
+                const correctCount = this.progress.correctIds.length;
+                const wrongCount = this.progress.wrongIds.length;
+                const accuracy = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+                const filtered = this.getFilteredQuestions();
+
+                const main = document.getElementById('main-view');
+                main.innerHTML = `
+                    <div class="fade-in space-y-6">
+                        <!-- Banner & Thống kê tiến độ tổng quan -->
+                        <div class="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                            <div class="absolute -right-12 -top-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                                <div class="max-w-xl space-y-2">
+                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-300"></i>
+                                        Đề Cương Học Kỳ 1 • Tin Học 11 (GDPT 2018)
+                                    </div>
+                                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+                                        Chinh Phục Kỳ Thi Tin Học 11
+                                    </h1>
+                                    <p class="text-blue-100 text-sm leading-relaxed">
+                                        Trọn bộ <strong>66 câu hỏi</strong> chuẩn cấu trúc mới: 54 câu trắc nghiệm 4 lựa chọn, 8 câu Đúng/Sai 4 ý và 4 câu Điền từ tự luận ngắn từ Bài 8 đến Bài 13.
+                                    </p>
+                                </div>
+
+                                <!-- 4 Thẻ chỉ số tiến độ -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+                                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-center">
+                                        <span class="text-[11px] uppercase font-bold text-blue-200 block">Ngân hàng</span>
+                                        <span class="text-2xl font-black">${totalBank}</span>
+                                        <span class="text-[11px] text-blue-200 block">câu hỏi</span>
+                                    </div>
+                                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-center">
+                                        <span class="text-[11px] uppercase font-bold text-blue-200 block">Đã luyện</span>
+                                        <span class="text-2xl font-black text-amber-300">${solvedCount}/${totalBank}</span>
+                                        <span class="text-[11px] text-blue-200 block">câu đã làm</span>
+                                    </div>
+                                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-center">
+                                        <span class="text-[11px] uppercase font-bold text-blue-200 block">Độ chính xác</span>
+                                        <span class="text-2xl font-black text-emerald-300">${accuracy}%</span>
+                                        <span class="text-[11px] text-blue-200 block">${correctCount} câu đúng</span>
+                                    </div>
+                                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-center">
+                                        <span class="text-[11px] uppercase font-bold text-blue-200 block">Cần ôn lại</span>
+                                        <span class="text-2xl font-black text-rose-300">${wrongCount}</span>
+                                        <span class="text-[11px] text-blue-200 block">câu làm sai</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Khu vực Lựa chọn Chế độ học & Thi thử -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Cột trái (2/3): Bộ lọc & Bắt đầu Ôn tập tức thì -->
+                            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+                                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                                    <h2 class="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-blue-600"></i>
+                                        Chế Độ 1: Ôn Tập Tức Thì Theo Chuyên Đề
+                                    </h2>
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+                                        Xem đáp án & giải thích ngay
+                                    </span>
+                                </div>
+
+                                <!-- Lọc theo Bài học -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                                        1. Chọn phạm vi bài học
+                                    </label>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <button onclick="app.setFilterLesson('all')"
+                                            class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border text-left transition-all ${
+                                                this.filterLesson === 'all'
+                                                ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+                                            }">
+                                            📚 Tất cả (66)
+                                        </button>
+                                        ${[8, 9, 10, 11, 12, 13].map(num => {
+                                            const count = QUESTION_BANK.filter(q => q.lesson === num).length;
+                                            const active = String(this.filterLesson) === String(num);
+                                            return `
+                                                <button onclick="app.setFilterLesson('${num}')"
+                                                    class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border text-left transition-all ${
+                                                        active
+                                                        ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                                                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400'
+                                                    }">
+                                                    Bài ${num} <span class="opacity-75 font-normal">(${count})</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    ${this.filterLesson !== 'all' ? `
+                                        <p class="mt-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                            → ${LESSONS[this.filterLesson]}
+                                        </p>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Lọc theo Dạng câu hỏi -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                                        2. Chọn dạng câu hỏi
+                                    </label>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        ${[
+                                            { id: 'all', label: 'Tất cả dạng', icon: 'layers' },
+                                            { id: 'mcq', label: '4 Đáp án (A-D)', icon: 'list-checks' },
+                                            { id: 'tf', label: 'Đúng / Sai (4 ý)', icon: 'check-square' },
+                                            { id: 'fill', label: 'Điền từ (1-4)', icon: 'text-cursor-input' }
+                                        ].map(t => {
+                                            const active = this.filterType === t.id;
+                                            return `
+                                                <button onclick="app.setFilterType('${t.id}')"
+                                                    class="px-3 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-2 transition-all ${
+                                                        active
+                                                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                                                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+                                                    }">
+                                                    <i data-lucide="${t.icon}" class="w-4 h-4 shrink-0"></i>
+                                                    <span class="truncate">${t.label}</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Tùy chọn xáo trộn & Nút bắt đầu -->
+                                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                        <input type="checkbox" ${this.shuffleQuestions ? 'checked' : ''} onchange="app.shuffleQuestions = this.checked"
+                                            class="w-4 h-4 accent-blue-600 rounded">
+                                        <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">Xáo trộn thứ tự câu hỏi</span>
+                                    </label>
+
+                                    <button onclick="app.startPracticeSession()" ${filtered.length === 0 ? 'disabled' : ''}
+                                        class="btn-press px-6 py-3 rounded-2xl font-extrabold text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-40 shadow-md flex items-center justify-center gap-2">
+                                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                                        <span>Bắt đầu ôn tập (${filtered.length} câu)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải (1/3): Thi thử tính giờ & Ôn lại câu sai -->
+                            <div class="space-y-5 flex flex-col justify-between">
+                                <!-- Thẻ Thi thử tính giờ -->
+                                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex-1 flex flex-col justify-between space-y-4">
+                                    <div class="space-y-2.5">
+                                        <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                            <i data-lucide="timer" class="w-6 h-6"></i>
+                                        </div>
+                                        <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">
+                                            Chế Độ 2: Thi Thử Tính Giờ
+                                        </h2>
+                                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                            Tổ hợp ngẫu nhiên <strong>20 câu hỏi</strong> đầy đủ cả 3 dạng (14 câu 4 lựa chọn + 4 câu Đúng/Sai + 2 câu Điền từ) trong <strong>30 phút</strong>. Nộp bài để nhận bảng điểm chi tiết.
+                                        </p>
+                                    </div>
+                                    <button onclick="app.startMockExam()"
+                                        class="w-full btn-press py-3 px-5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-md flex items-center justify-center gap-2">
+                                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                                        <span>Vào phòng thi thử (20 câu)</span>
+                                    </button>
+                                </div>
+
+                                <!-- Thẻ Ôn lại câu làm sai -->
+                                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                                                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-bold text-sm text-slate-900 dark:text-white">Ôn lại các câu làm sai</h3>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">Hiện có <strong>${wrongCount}</strong> câu cần khắc phục</p>
+                                            </div>
+                                        </div>
+                                        ${solvedCount > 0 ? `
+                                            <button onclick="app.resetAllProgress()" title="Xóa lịch sử tiến độ" class="text-xs text-slate-400 hover:text-rose-500 underline">
+                                                Đặt lại
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                    <button onclick="app.startWrongReview()" ${wrongCount === 0 ? 'disabled' : ''}
+                                        class="w-full btn-press py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border transition-colors flex items-center justify-center gap-2 ${
+                                            wrongCount > 0
+                                            ? 'bg-rose-600 hover:bg-rose-700 border-rose-600 text-white shadow-sm'
+                                            : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed'
+                                        }">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                        <span>${wrongCount > 0 ? `Luyện ngay ${wrongCount} câu sai` : 'Chưa có câu làm sai'}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách chi tiết 6 bài học trong đề cương -->
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                            <h2 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i>
+                                Nội Dung Chi Tiết Từng Bài Trong Đề Cương
+                            </h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${[8, 9, 10, 11, 12, 13].map(lessonNum => {
+                                    const qs = QUESTION_BANK.filter(q => q.lesson === lessonNum);
+                                    const mcqCount = qs.filter(q => q.type === 'mcq').length;
+                                    const tfCount = qs.filter(q => q.type === 'tf').length;
+                                    const fillCount = qs.filter(q => q.type === 'fill').length;
+                                    const doneInLesson = qs.filter(q => this.progress.correctIds.includes(q.id)).length;
+                                    const pct = Math.round((doneInLesson / qs.length) * 100);
+
+                                    return `
+                                        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-blue-400 transition-all flex flex-col justify-between gap-3">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
+                                                        Bài ${lessonNum}
+                                                    </span>
+                                                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                                        Đã thuộc ${doneInLesson}/${qs.length} (${pct}%)
+                                                    </span>
+                                                </div>
+                                                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 leading-snug mb-2">
+                                                    ${LESSONS[lessonNum].replace(/^Bài \d+\.\s*/, '')}
+                                                </h3>
+                                                <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                    <span class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${mcqCount} câu 4 lựa chọn</span>
+                                                    ${tfCount > 0 ? `<span class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${tfCount} câu Đúng/Sai</span>` : ''}
+                                                    ${fillCount > 0 ? `<span class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${fillCount} câu Điền từ</span>` : ''}
+                                                </div>
+                                            </div>
+                                            <button onclick="app.quickStartLesson(${lessonNum})"
+                                                class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-slate-700 transition-colors flex items-center justify-center gap-1.5">
+                                                <span>Ôn nhanh Bài ${lessonNum}</span>
+                                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+
+            setFilterLesson(val) {
+                this.filterLesson = val;
+                this.renderDashboard();
+            }
+            setFilterType(val) {
+                this.filterType = val;
+                this.renderDashboard();
+            }
+            resetAllProgress() {
+                this.confirmDialog(
+                    'Đặt lại toàn bộ tiến độ?',
+                    'Tất cả thống kê số câu đã làm và danh sách câu làm sai sẽ được xóa về 0.',
+                    () => {
+                        this.progress = { solvedIds: [], wrongIds: [], correctIds: [] };
+                        this.saveProgress();
+                        this.renderDashboard();
+                        this.toast('Đã đặt lại tiến độ ôn tập!', 'info');
+                    }
+                );
+            }
+
+            // =========================================================================
+            // 5. KHỞI TẠO PHIÊN ÔN TẬP / THI THỬ
+            // =========================================================================
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            quickStartLesson(lessonNum) {
+                this.filterLesson = String(lessonNum);
+                this.filterType = 'all';
+                this.startPracticeSession();
+            }
+
+            startPracticeSession() {
+                let list = this.getFilteredQuestions();
+                if (list.length === 0) {
+                    this.toast('Không có câu hỏi nào phù hợp bộ lọc!', 'error');
+                    return;
+                }
+                if (this.shuffleQuestions) {
+                    list = this.shuffleArray(list);
+                }
+                const lessonLabel = this.filterLesson === 'all' ? 'Tất cả Bài 8 → 13' : `Bài ${this.filterLesson}`;
+                this.initSession('practice', `Ôn tập: ${lessonLabel}`, list);
+            }
+
+            startWrongReview() {
+                const list = QUESTION_BANK.filter(q => this.progress.wrongIds.includes(q.id));
+                if (list.length === 0) {
+                    this.toast('Bạn chưa có câu nào làm sai!', 'info');
+                    return;
+                }
+                this.initSession('practice', `Ôn lại ${list.length} câu làm sai`, list);
+            }
+
+            startMockExam() {
+                // Đề thi chuẩn 20 câu: 14 MCQ + 4 TF + 2 FILL
+                const mcqs = this.shuffleArray(QUESTION_BANK.filter(q => q.type === 'mcq')).slice(0, 14);
+                const tfs = this.shuffleArray(QUESTION_BANK.filter(q => q.type === 'tf')).slice(0, 4);
+                const fills = this.shuffleArray(QUESTION_BANK.filter(q => q.type === 'fill')).slice(0, 2);
+                const examQuestions = [...mcqs, ...tfs, ...fills];
+                this.initSession('exam', 'Thi Thử Học Kỳ 1 (20 Câu / 30 Phút)', examQuestions);
+            }
+
+            initSession(mode, title, questions) {
+                sound.click();
+                this.stopTimer();
+                this.session = {
+                    mode,
+                    title,
+                    questions,
+                    currentIdx: 0,
+                    answers: {},
+                    checked: {},
+                    flagged: {},
+                    timerInterval: null,
+                    secondsLeft: 30 * 60, // 30 phút cho chế độ thi thử
+                    submitted: false
+                };
+                this.view = 'session';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                if (mode === 'exam') {
+                    this.session.timerInterval = setInterval(() => {
+                        this.session.secondsLeft--;
+                        const timerEl = document.getElementById('exam-timer-display');
+                        if (timerEl) {
+                            timerEl.textContent = this.formatTime(this.session.secondsLeft);
+                            if (this.session.secondsLeft <= 180) {
+                                timerEl.classList.add('text-rose-600', 'dark:text-rose-400', 'animate-pulse');
+                            }
+                        }
+                        if (this.session.secondsLeft <= 0) {
+                            this.stopTimer();
+                            this.toast('Đã hết thời gian làm bài! Hệ thống tự động nộp bài.', 'info');
+                            this.finalizeSession();
+                        }
+                    }, 1000);
+                }
+
+                this.render();
+            }
+
+            formatTime(sec) {
+                const s = Math.max(0, sec);
+                const mins = Math.floor(s / 60);
+                const secs = s % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            // =========================================================================
+            // 6. GIAO DIỆN LÀM BÀI (SESSION VIEW)
+            // =========================================================================
+            renderSession() {
+                const s = this.session;
+                const q = s.questions[s.currentIdx];
+                const isRevealed = (s.mode === 'practice' && s.checked[q.id]) || s.submitted;
+                const evalRes = this.evaluateQuestion(q, s.answers[q.id]);
+
+                const typeBadge = {
+                    mcq: { text: 'Phần I • Trắc nghiệm 4 lựa chọn', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300' },
+                    tf: { text: 'Phần II • Trắc nghiệm Đúng / Sai (4 ý)', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300' },
+                    fill: { text: 'Phần III • Điền từ / Tự luận ngắn', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' }
+                }[q.type];
+
+                const main = document.getElementById('main-view');
+                main.innerHTML = `
+                    <div class="fade-in space-y-5">
+                        <!-- Thanh trạng thái trên cùng của phiên làm bài -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <button onclick="app.goHome()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Quay lại">
+                                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                                </button>
+                                <div>
+                                    <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${this.esc(s.title)}</h1>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                        Đang xem câu <strong>${s.currentIdx + 1}/${s.questions.length}</strong> • Bài ${q.lesson}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                ${s.mode === 'exam' ? `
+                                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                        <i data-lucide="clock" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                                        <span id="exam-timer-display" class="font-mono font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">
+                                            ${this.formatTime(s.secondsLeft)}
+                                        </span>
+                                    </div>
+                                ` : ''}
+
+                                ${!s.submitted ? `
+                                    <button onclick="app.confirmFinishSession()"
+                                        class="btn-press px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                        <span>${s.mode === 'exam' ? 'Nộp bài thi' : 'Kết thúc & Tổng kết'}</span>
+                                    </button>
+                                ` : `
+                                    <button onclick="app.view = 'summary'; app.render();"
+                                        class="btn-press px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+                                        Về bảng điểm
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+
+                        <!-- Bố cục 2 cột: Khung câu hỏi chính (trái) + Bảng điều hướng câu hỏi (phải) -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <!-- Cột nội dung câu hỏi (8 cột) -->
+                            <div class="lg:col-span-8 space-y-4">
+                                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+                                    <!-- Header của câu hỏi -->
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-3 py-1 rounded-lg bg-slate-900 dark:bg-blue-600 text-white font-extrabold text-xs">
+                                                Câu ${s.currentIdx + 1}
+                                            </span>
+                                            <span class="px-2.5 py-1 rounded-lg font-bold text-xs ${typeBadge.cls}">
+                                                ${typeBadge.text}
+                                            </span>
+                                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs">
+                                                Bài ${q.lesson} (${q.num})
+                                            </span>
+                                        </div>
+
+                                        <button onclick="app.toggleFlag('${q.id}')"
+                                            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 ${
+                                                s.flagged[q.id]
+                                                ? 'bg-amber-100 border-amber-400 text-amber-800 dark:bg-amber-900/50 dark:border-amber-600 dark:text-amber-300'
+                                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-amber-400'
+                                            }">
+                                            <i data-lucide="flag" class="w-3.5 h-3.5 ${s.flagged[q.id] ? 'fill-current' : ''}"></i>
+                                            <span>${s.flagged[q.id] ? 'Đã đánh dấu' : 'Đánh dấu xem lại'}</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Nội dung câu hỏi tùy theo dạng (MCQ / TF / FILL) -->
+                                    ${q.type === 'mcq' ? this.renderMCQBody(q, isRevealed) : ''}
+                                    ${q.type === 'tf' ? this.renderTFBody(q, isRevealed, evalRes) : ''}
+                                    ${q.type === 'fill' ? this.renderFillBody(q, isRevealed, evalRes) : ''}
+
+                                    <!-- Nút Kiểm tra đáp án (dành cho câu Đúng/Sai và Điền từ ở chế độ Ôn tập tức thì) -->
+                                    ${s.mode === 'practice' && !isRevealed && (q.type === 'tf' || q.type === 'fill') ? `
+                                        <div class="pt-2">
+                                            <button onclick="app.checkCurrentPracticeQuestion()"
+                                                class="btn-press px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
+                                                <i data-lucide="check-check" class="w-5 h-5"></i>
+                                                <span>Kiểm tra đáp án</span>
+                                            </button>
+                                        </div>
+                                    ` : ''}
+
+                                    <!-- Khung giải thích đáp án (hiện khi đã kiểm tra ở Practice hoặc sau khi nộp bài Exam) -->
+                                    ${isRevealed ? `
+                                        <div class="p-4 sm:p-5 rounded-2xl border-2 fade-in ${
+                                            evalRes.isFullCorrect
+                                            ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-100'
+                                            : 'bg-blue-50/80 border-blue-200 text-slate-900 dark:bg-slate-800/80 dark:border-blue-800 dark:text-slate-100'
+                                        }">
+                                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                                <span class="font-extrabold text-sm flex items-center gap-1.5 ${
+                                                    evalRes.isFullCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-blue-700 dark:text-blue-400'
+                                                }">
+                                                    <i data-lucide="${evalRes.isFullCorrect ? 'award' : 'lightbulb'}" class="w-4 h-4"></i>
+                                                    ${evalRes.isFullCorrect
+                                                        ? 'Chính xác hoàn toàn! (+1.0 điểm)'
+                                                        : `Điểm câu này: ${evalRes.score} / 1.0 điểm — Giải thích chi tiết:`
+                                                    }
+                                                </span>
+                                            </div>
+                                            <p class="text-xs sm:text-sm leading-relaxed opacity-90">
+                                                ${this.esc(q.explanation)}
+                                            </p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Thanh điều hướng Câu trước / Câu tiếp theo -->
+                                <div class="flex items-center justify-between gap-3">
+                                    <button onclick="app.goToQuestion(${s.currentIdx - 1})" ${s.currentIdx === 0 ? 'disabled' : ''}
+                                        class="px-5 py-3 rounded-2xl font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 flex items-center gap-2 shadow-sm transition-colors">
+                                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                        <span>Câu trước</span>
+                                    </button>
+
+                                    ${s.currentIdx < s.questions.length - 1 ? `
+                                        <button onclick="app.goToQuestion(${s.currentIdx + 1})"
+                                            class="btn-press px-6 py-3 rounded-2xl font-bold text-sm bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 shadow-sm">
+                                            <span>Câu tiếp theo</span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                        </button>
+                                    ` : `
+                                        ${!s.submitted ? `
+                                            <button onclick="app.confirmFinishSession()"
+                                                class="btn-press px-6 py-3 rounded-2xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 shadow-sm">
+                                                <i data-lucide="flag-triangle-right" class="w-4 h-4"></i>
+                                                <span>Hoàn thành bài làm</span>
+                                            </button>
+                                        ` : ''}
+                                    `}
+                                </div>
+                            </div>
+
+                            <!-- Cột phải: Bảng điều hướng danh sách câu hỏi (4 cột) -->
+                            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4 lg:sticky lg:top-20">
+                                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                                        <i data-lucide="grid" class="w-4 h-4 text-blue-600"></i>
+                                        Danh sách câu hỏi
+                                    </h3>
+                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                        Đã làm: ${Object.keys(s.answers).filter(k => this.evaluateQuestion(s.questions.find(item => item.id === k), s.answers[k]).isAnswered).length}/${s.questions.length}
+                                    </span>
+                                </div>
+
+                                <!-- Lưới số thứ tự câu -->
+                                <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                                    ${s.questions.map((item, idx) => {
+                                        const isCurrent = idx === s.currentIdx;
+                                        const itemChecked = (s.mode === 'practice' && s.checked[item.id]) || s.submitted;
+                                        const itemEval = this.evaluateQuestion(item, s.answers[item.id]);
+                                        const isFlag = s.flagged[item.id];
+
+                                        let btnStyle = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+                                        if (itemChecked) {
+                                            if (itemEval.isFullCorrect) {
+                                                btnStyle = 'bg-emerald-500 text-white border-emerald-600';
+                                            } else if (itemEval.score > 0) {
+                                                btnStyle = 'bg-amber-500 text-white border-amber-600';
+                                            } else {
+                                                btnStyle = 'bg-rose-500 text-white border-rose-600';
+                                            }
+                                        } else if (itemEval.isAnswered) {
+                                            btnStyle = 'bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700';
+                                        }
+
+                                        return `
+                                            <button onclick="app.goToQuestion(${idx})"
+                                                class="relative h-10 rounded-xl font-bold text-xs border transition-all flex items-center justify-center ${btnStyle} ${
+                                                    isCurrent ? 'ring-2 ring-offset-2 ring-blue-600 dark:ring-offset-slate-900 scale-105' : 'hover:opacity-90'
+                                                }">
+                                                ${idx + 1}
+                                                ${isFlag ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white dark:border-slate-900"></span>` : ''}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                <!-- Chú thích màu sắc -->
+                                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-200 dark:bg-blue-800 inline-block"></span> Đã chọn đáp án</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng hoàn toàn</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Chưa đúng</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Đánh dấu xem lại</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+
+            // Dạng 1: Trắc nghiệm 4 lựa chọn (A, B, C, D)
+            renderMCQBody(q, isRevealed) {
+                const chosen = this.session.answers[q.id];
+                const letters = ['A', 'B', 'C', 'D'];
+
+                return `
+                    <div class="space-y-4">
+                        <h2 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
+                            ${this.esc(q.text)}
+                        </h2>
+
+                        <div class="space-y-3">
+                            ${q.options.map((opt, idx) => {
+                                const isSelected = chosen === idx;
+                                const isRight = q.correct === idx;
+
+                                let cardCls = 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 hover:border-blue-400 dark:hover:border-blue-500';
+                                let badgeCls = 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600';
+                                let statusIcon = '';
+
+                                if (isRevealed) {
+                                    if (isRight) {
+                                        cardCls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100';
+                                        badgeCls = 'bg-emerald-600 text-white border-emerald-600';
+                                        statusIcon = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>`;
+                                    } else if (isSelected && !isRight) {
+                                        cardCls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100';
+                                        badgeCls = 'bg-rose-600 text-white border-rose-600';
+                                        statusIcon = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0"></i>`;
+                                    } else {
+                                        cardCls = 'border-slate-200 dark:border-slate-800 opacity-60';
+                                    }
+                                } else if (isSelected) {
+                                    cardCls = 'border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-950 dark:text-blue-100 ring-1 ring-blue-600';
+                                    badgeCls = 'bg-blue-600 text-white border-blue-600';
+                                }
+
+                                return `
+                                    <button onclick="app.selectMCQOption('${q.id}', ${idx})" ${isRevealed ? 'disabled' : ''}
+                                        class="w-full p-4 rounded-2xl border-2 text-left flex items-center gap-3.5 transition-all ${cardCls}">
+                                        <span class="w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 ${badgeCls}">
+                                            ${letters[idx]}
+                                        </span>
+                                        <span class="flex-1 text-sm sm:text-base font-medium leading-snug">
+                                            ${this.esc(opt)}
+                                        </span>
+                                        ${statusIcon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 2: Trắc nghiệm Đúng / Sai (4 ý a, b, c, d)
+            renderTFBody(q, isRevealed, evalRes) {
+                const ansObj = this.session.answers[q.id] || {};
+
+                return `
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                            <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
+                                ${this.esc(q.text)}
+                            </p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho từng phát biểu dưới đây:
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${q.items.map((item, idx) => {
+                                const chosen = ansObj[idx]; // true | false | undefined
+                                const isSubOk = isRevealed && evalRes.subResults[idx];
+
+                                let rowBorder = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40';
+                                if (isRevealed) {
+                                    rowBorder = isSubOk
+                                        ? 'border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30'
+                                        : 'border-rose-400 bg-rose-50/60 dark:bg-rose-950/30';
+                                }
+
+                                return `
+                                    <div class="p-4 rounded-2xl border-2 ${rowBorder} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+                                        <div class="flex items-start gap-2.5 flex-1">
+                                            <span class="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                                ${item.label})
+                                            </span>
+                                            <div class="space-y-1">
+                                                <p class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">
+                                                    ${this.esc(item.text)}
+                                                </p>
+                                                ${isRevealed ? `
+                                                    <p class="text-xs font-bold ${isSubOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                                                        ${isSubOk ? '✓ Chính xác' : `✗ Sai (Đáp án đúng: ${item.answer ? 'Đúng' : 'Sai'})`}
+                                                    </p>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                            <button onclick="app.selectTFOption('${q.id}', ${idx}, true)" ${isRevealed ? 'disabled' : ''}
+                                                class="px-4 py-2 rounded-xl font-bold text-xs border-2 transition-all ${
+                                                    chosen === true
+                                                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                                                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-400'
+                                                }">
+                                                Đúng
+                                            </button>
+                                            <button onclick="app.selectTFOption('${q.id}', ${idx}, false)" ${isRevealed ? 'disabled' : ''}
+                                                class="px-4 py-2 rounded-xl font-bold text-xs border-2 transition-all ${
+                                                    chosen === false
+                                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                                                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+                                                }">
+                                                Sai
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Dạng 3: Điền từ / Tự luận ngắn (4 chỗ trống (1), (2), (3), (4) + Từ gợi ý bấm chọn nhanh)
+            renderFillBody(q, isRevealed, evalRes) {
+                const userArr = Array.isArray(this.session.answers[q.id]) ? this.session.answers[q.id] : ['', '', '', ''];
+                // Tạo danh sách từ gợi ý xáo trộn cố định theo id câu hỏi để học sinh có thể bấm điền nhanh hoặc tự gõ
+                const wordBank = this.getDeterministicWordBank(q);
+
+                // Thay thế {{1}}..{{4}} thành ô input trực tiếp trong đoạn văn
+                const formattedParagraph = this.esc(q.template).replace(/\{\{(\d)\}\}/g, (_, numStr) => {
+                    const idx = Number(numStr) - 1;
+                    const val = userArr[idx] || '';
+                    let inputCls = 'border-blue-400 dark:border-blue-500 bg-blue-50/60 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200';
+                    if (isRevealed) {
+                        inputCls = evalRes.blankResults[idx]
+                            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold'
+                            : 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 line-through';
+                    }
+                    return `
+                        <span class="inline-flex items-center align-baseline mx-1 my-1">
+                            <span class="text-xs font-black text-amber-600 dark:text-amber-400 mr-1">(${numStr})</span>
+                            <input type="text"
+                                id="fill-input-${q.id}-${idx}"
+                                value="${this.esc(val)}"
+                                ${isRevealed ? 'disabled' : ''}
+                                oninput="app.updateFillInput('${q.id}', ${idx}, this.value)"
+                                placeholder="nhập từ (${numStr})..."
+                                style="width: ${Math.max(150, (q.blanks[idx].length + 4) * 9)}px; max-width: 100%;"
+                                class="px-2.5 py-1 rounded-lg border-b-2 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-400 transition-all ${inputCls}">
+                        </span>
+                    `;
+                });
+
+                return `
+                    <div class="space-y-5">
+                        <p class="text-sm font-bold text-slate-600 dark:text-slate-300">
+                            ${this.esc(q.prompt)}
+                        </p>
+
+                        <!-- Đoạn văn chứa 4 chỗ trống -->
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-loose text-slate-800 dark:text-slate-100">
+                            ${formattedParagraph}
+                        </div>
+
+                        <!-- Ngân hàng từ gợi ý bấm chọn điền nhanh -->
+                        ${!isRevealed ? `
+                            <div class="p-4 rounded-2xl border border-dashed border-amber-300 dark:border-amber-700/70 bg-amber-50/50 dark:bg-amber-950/20 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                        Từ gợi ý (gõ trực tiếp vào ô trống hoặc bấm chọn bên dưới để điền nhanh):
+                                    </span>
+                                    <button onclick="app.clearFillInputs('${q.id}')" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline">
+                                        Xóa trắng
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${wordBank.map(word => {
+                                        const isUsed = userArr.some(u => this.normalizeText(u) === this.normalizeText(word));
+                                        return `
+                                            <button type="button" onclick="app.fillNextBlank('${q.id}', '${this.esc(word).replace(/'/g, "\\'")}')"
+                                                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                                                    isUsed
+                                                    ? 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400'
+                                                    : 'bg-white dark:bg-slate-800 border-amber-300 dark:border-amber-700 text-slate-800 dark:text-slate-100 hover:bg-amber-500 hover:text-white hover:border-amber-500 shadow-sm'
+                                                }">
+                                                ${this.esc(word)}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : `
+                            <!-- Hiển thị đáp án chuẩn từng vị trí (1)-(4) sau khi kiểm tra -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                ${q.blanks.map((ans, idx) => {
+                                    const ok = evalRes.blankResults[idx];
+                                    return `
+                                        <div class="p-3 rounded-xl border text-xs sm:text-sm flex items-center justify-between ${
+                                            ok
+                                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200'
+                                            : 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-200'
+                                        }">
+                                            <span><strong>(${idx + 1})</strong> Đáp án: <strong>${this.esc(ans)}</strong></span>
+                                            <span class="font-bold">${ok ? '✓ Đúng' : '✗ Sai'}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            getDeterministicWordBank(q) {
+                // Xáo trộn cố định dựa trên mã câu hỏi để không bị nhảy lung tung khi gõ phím
+                const arr = [...q.blanks];
+                if (arr.length === 4) {
+                    return [arr[2], arr[0], arr[3], arr[1]];
+                }
+                return arr;
+            }
+
+            // Các thao tác tương tác trên câu hỏi
+            selectMCQOption(qId, optIdx) {
+                const s = this.session;
+                if (s.submitted || (s.mode === 'practice' && s.checked[qId])) return;
+
+                s.answers[qId] = optIdx;
+                if (s.mode === 'practice') {
+                    s.checked[qId] = true;
+                    const q = s.questions.find(item => item.id === qId);
+                    const res = this.evaluateQuestion(q, optIdx);
+                    this.recordQuestionOutcome(qId, res.isFullCorrect);
+                    if (res.isFullCorrect) sound.correct();
+                    else sound.wrong();
+                } else {
+                    sound.click();
+                }
+                this.renderSession();
+            }
+
+            selectTFOption(qId, subIdx, boolVal) {
+                const s = this.session;
+                if (s.submitted || (s.mode === 'practice' && s.checked[qId])) return;
+
+                sound.click();
+                if (!s.answers[qId]) s.answers[qId] = {};
+                s.answers[qId][subIdx] = boolVal;
+                this.renderSession();
+            }
+
+            updateFillInput(qId, blankIdx, value) {
+                const s = this.session;
+                if (!Array.isArray(s.answers[qId])) s.answers[qId] = ['', '', '', ''];
+                s.answers[qId][blankIdx] = value;
+            }
+
+            fillNextBlank(qId, word) {
+                const s = this.session;
+                if (s.submitted || (s.mode === 'practice' && s.checked[qId])) return;
+                sound.click();
+                if (!Array.isArray(s.answers[qId])) s.answers[qId] = ['', '', '', ''];
+                const emptyIdx = s.answers[qId].findIndex(v => !v || v.trim() === '');
+                if (emptyIdx !== -1) {
+                    s.answers[qId][emptyIdx] = word;
+                } else {
+                    // Nếu đã điền đủ 4 ô, ghi đè vào ô cuối cùng
+                    s.answers[qId][3] = word;
+                }
+                this.renderSession();
+            }
+
+            clearFillInputs(qId) {
+                const s = this.session;
+                if (s.submitted || (s.mode === 'practice' && s.checked[qId])) return;
+                s.answers[qId] = ['', '', '', ''];
+                this.renderSession();
+            }
+
+            checkCurrentPracticeQuestion() {
+                const s = this.session;
+                const q = s.questions[s.currentIdx];
+                const res = this.evaluateQuestion(q, s.answers[q.id]);
+
+                if (!res.isAnswered) {
+                    this.toast('Bạn hãy chọn hoặc nhập câu trả lời trước khi kiểm tra!', 'info');
+                    return;
+                }
+
+                s.checked[q.id] = true;
+                this.recordQuestionOutcome(q.id, res.isFullCorrect);
+                if (res.isFullCorrect) sound.correct();
+                else sound.wrong();
+
+                this.renderSession();
+            }
+
+            toggleFlag(qId) {
+                sound.click();
+                this.session.flagged[qId] = !this.session.flagged[qId];
+                this.renderSession();
+            }
+
+            goToQuestion(idx) {
+                const s = this.session;
+                if (idx < 0 || idx >= s.questions.length) return;
+                sound.click();
+                s.currentIdx = idx;
+                this.renderSession();
+            }
+
+            confirmFinishSession() {
+                const s = this.session;
+                const unansweredCount = s.questions.filter(q => !this.evaluateQuestion(q, s.answers[q.id]).isAnswered).length;
+                const msg = unansweredCount > 0
+                    ? `Bạn còn ${unansweredCount} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài và xem kết quả ngay không?`
+                    : 'Bạn đã hoàn thành tất cả câu hỏi. Xác nhận nộp bài để xem bảng điểm chi tiết?';
+
+                this.confirmDialog(
+                    s.mode === 'exam' ? 'Nộp bài thi thử?' : 'Kết thúc phiên ôn tập?',
+                    msg,
+                    () => this.finalizeSession()
+                );
+            }
+
+            finalizeSession() {
+                this.stopTimer();
+                const s = this.session;
+                s.submitted = true;
+
+                // Chấm điểm toàn bộ và cập nhật tiến độ vào localStorage
+                s.questions.forEach(q => {
+                    const res = this.evaluateQuestion(q, s.answers[q.id]);
+                    if (res.isAnswered || s.mode === 'exam') {
+                        this.recordQuestionOutcome(q.id, res.isFullCorrect);
+                    }
+                });
+
+                this.view = 'summary';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.render();
+
+                sound.finish();
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
+                }
+            }
+
+            // =========================================================================
+            // 7. MÀN HÌNH TỔNG KẾT & BẢNG ĐIỂM CHI TIẾT (SUMMARY VIEW)
+            // =========================================================================
+            renderSummary() {
+                const s = this.session;
+                let totalScore = 0;
+                const maxScore = s.questions.length;
+                let fullCorrectCount = 0;
+
+                const detailed = s.questions.map(q => {
+                    const ev = this.evaluateQuestion(q, s.answers[q.id]);
+                    totalScore += ev.score;
+                    if (ev.isFullCorrect) fullCorrectCount++;
+                    return { q, ev };
+                });
+
+                totalScore = Number(totalScore.toFixed(2));
+                const scale10 = maxScore > 0 ? ((totalScore / maxScore) * 10).toFixed(2) : '0.00';
+                const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+
+                let rankLabel = 'Cần ôn tập thêm nhé!';
+                let rankBadge = 'bg-slate-100 text-slate-700';
+                if (Number(scale10) >= 9.0) {
+                    rankLabel = 'XUẤT SẮC • SẴN SÀNG ĐẠT ĐIỂM 10!';
+                    rankBadge = 'bg-amber-400 text-slate-900';
+                } else if (Number(scale10) >= 8.0) {
+                    rankLabel = 'GIỎI • NẮM RẤT VỮNG KIẾN THỨC!';
+                    rankBadge = 'bg-emerald-400 text-slate-900';
+                } else if (Number(scale10) >= 6.5) {
+                    rankLabel = 'KHÁ • TIẾP TỤC PHÁT HUY!';
+                    rankBadge = 'bg-blue-300 text-slate-900';
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const main = document.getElementById('main-view');
+                main.innerHTML = `
+                    <div class="fade-in max-w-5xl mx-auto space-y-6 pb-10">
+                        <!-- Thẻ điểm tổng kết -->
+                        <div class="bg-gradient-to-br from-blue-600 via-indigo-700 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl text-center space-y-4">
+                            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${rankBadge}">
+                                ${rankLabel}
+                            </span>
+                            <h1 class="text-xl sm:text-2xl font-extrabold opacity-95">${this.esc(s.title)}</h1>
+
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+                                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl px-8 py-5">
+                                    <span class="text-xs uppercase font-bold text-blue-200 block mb-1">Điểm hệ số 10</span>
+                                    <span class="text-5xl sm:text-6xl font-black text-amber-300">${scale10}</span>
+                                    <span class="text-sm text-blue-200 block mt-1">(${totalScore} / ${maxScore} điểm câu)</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 text-left">
+                                    <div class="bg-white/10 rounded-2xl p-4">
+                                        <span class="text-xs text-blue-200 block">Đúng trọn vẹn</span>
+                                        <span class="text-xl font-black text-emerald-300">${fullCorrectCount} / ${maxScore} câu</span>
+                                    </div>
+                                    <div class="bg-white/10 rounded-2xl p-4">
+                                        <span class="text-xs text-blue-200 block">Tỷ lệ đạt điểm</span>
+                                        <span class="text-xl font-black text-white">${pct}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <button onclick="app.goHome()"
+                                    class="btn-press px-6 py-3 rounded-2xl font-bold text-sm bg-white text-slate-900 hover:bg-blue-50 shadow-md flex items-center gap-2">
+                                    <i data-lucide="home" class="w-4 h-4"></i>
+                                    <span>Về trang chủ</span>
+                                </button>
+                                <button onclick="app.reviewSubmittedSession()"
+                                    class="btn-press px-6 py-3 rounded-2xl font-bold text-sm bg-blue-500/30 hover:bg-blue-500/40 border border-white/25 text-white flex items-center gap-2">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    <span>Xem từng câu trên giao diện làm bài</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bảng rà soát chi tiết toàn bộ câu hỏi trong phiên -->
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+                            <h2 class="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+                                <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-600"></i>
+                                Chi Tiết Đáp Án & Lời Giải Từng Câu
+                            </h2>
+
+                            <div class="space-y-4">
+                                ${detailed.map(({ q, ev }, idx) => {
+                                    let userSummary = '';
+                                    let rightSummary = '';
+
+                                    if (q.type === 'mcq') {
+                                        const chosen = s.answers[q.id];
+                                        userSummary = typeof chosen === 'number'
+                                            ? `${letters[chosen]}. ${q.options[chosen]}`
+                                            : 'Chưa chọn đáp án';
+                                        rightSummary = `${letters[q.correct]}. ${q.options[q.correct]}`;
+                                    } else if (q.type === 'tf') {
+                                        const ansObj = s.answers[q.id] || {};
+                                        userSummary = q.items.map((it, i) => `${it.label}-${ansObj[i] === true ? 'Đ' : ansObj[i] === false ? 'S' : '?'}`).join(', ');
+                                        rightSummary = q.items.map(it => `${it.label}-${it.answer ? 'Đ' : 'S'}`).join(', ');
+                                    } else if (q.type === 'fill') {
+                                        const arr = Array.isArray(s.answers[q.id]) ? s.answers[q.id] : ['', '', '', ''];
+                                        userSummary = arr.map((v, i) => `(${i + 1}) ${v || '___'}`).join(' | ');
+                                        rightSummary = q.blanks.map((v, i) => `(${i + 1}) ${v}`).join(' | ');
+                                    }
+
+                                    return `
+                                        <div class="p-4 sm:p-5 rounded-2xl border-2 ${
+                                            ev.isFullCorrect
+                                            ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20'
+                                            : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/20'
+                                        } space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <div class="flex items-start gap-2.5">
+                                                    <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs shrink-0 ${
+                                                        ev.isFullCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                                                    }">
+                                                        Câu ${idx + 1}
+                                                    </span>
+                                                    <div>
+                                                        <span class="text-[11px] font-bold text-slate-400 uppercase block">Bài ${q.lesson} • ${q.num}</span>
+                                                        <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                                                            ${this.esc(q.type === 'fill' ? q.template.replace(/\{\{(\d)\}\}/g, '___($1)___') : q.text)}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 ${
+                                                    ev.isFullCorrect
+                                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                                                    : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'
+                                                }">
+                                                    +${ev.score} đ
+                                                </span>
+                                            </div>
+
+                                            <div class="pl-0 sm:pl-14 space-y-1 text-xs sm:text-sm">
+                                                <p class="${ev.isFullCorrect ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-rose-600 dark:text-rose-400 font-semibold'}">
+                                                    Bài làm của bạn: ${this.esc(userSummary)}
+                                                </p>
+                                                ${!ev.isFullCorrect ? `
+                                                    <p class="text-emerald-700 dark:text-emerald-400 font-bold">
+                                                        Đáp án đúng: ${this.esc(rightSummary)}
+                                                    </p>
+                                                ` : ''}
+                                                <p class="text-slate-600 dark:text-slate-400 italic pt-0.5">
+                                                    💡 ${this.esc(q.explanation)}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+
+            reviewSubmittedSession() {
+                this.session.currentIdx = 0;
+                this.view = 'session';
+                this.render();
+            }
+
+            render() {
+                if (this.view === 'dashboard') this.renderDashboard();
+                else if (this.view === 'session') this.renderSession();
+                else if (this.view === 'summary') this.renderSummary();
+            }
+        }
+
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new Tin11ExamApp();
+        });
+    </script>
+</body>
+</html>
